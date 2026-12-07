@@ -173,13 +173,36 @@
       display: block; width: 100%; margin: 8px 0; padding: 12px;
       text-align: left; background: #26352d; color: white;
     }
+    /* How To dialog intentionally mirrors the Listen Setup / FAQ dialog */
     #how-to-dialog {
-      max-width: 440px; width: calc(100% - 32px); border: none; border-radius: 12px;
-      padding: 18px; background: #26352d; color: white;
+      max-width: 440px; width: calc(100% - 32px); border: 1px solid #375445;
+      border-radius: 14px; padding: 18px; background: #26352d; color: white;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
-    #how-to-dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
-    #how-to-dialog h2 { margin: 0 0 12px; }
-    #how-to-dialog ol { margin: 0 0 16px; padding-left: 20px; line-height: 1.55; }
+    #how-to-dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    #how-to-dialog h2 { margin: 0 0 8px; font-size: 19px; color: #fff; }
+    #how-to-dialog ol { margin: 0 0 14px; padding-left: 20px; line-height: 1.5; font-size: 14px; }
+    #how-to-dialog li { margin-bottom: 8px; }
+    .howto-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; }
+    #howto-close { background:#54635b; color:white; padding:6px 10px; font-size:14px; }
+    #howto-content p { margin:0 0 12px; line-height:1.45; font-size:14px; color:#e0e7e3; }
+    #howto-content ol { margin:0 0 4px; }
+    .howto-tip { background:#141c18; border-left:3px solid #ffeb3b; color:#fff9c4; padding:9px 12px; border-radius:6px; font-size:13px; margin-top:12px; }
+
+    /* Kannada SVG stroke demonstration layer; pointer events pass through to chalk canvas */
+    #stroke-guide-layer { position:absolute; inset:0; z-index:2; width:100%; height:100%; pointer-events:none; overflow:visible; }
+    #stroke-guide-layer[hidden] { display:none; }
+    #guide-text.stroke-guided { visibility:hidden; }
+    #stroke-controls { position:absolute; z-index:6; left:50%; bottom:14px; transform:translateX(-50%); display:none; gap:8px; }
+    #stroke-controls.show { display:flex; }
+    #stroke-controls button { background:#2c3e35; color:#fff; border:1px solid #52715f; padding:8px 12px; font-size:13px; box-shadow:0 2px 8px rgba(0,0,0,.25); }
+    #stroke-controls button.primary { background:#2e7d32; border-color:#4caf50; }
+    .stroke-path { fill:none; stroke:#d5ded8; stroke-width:24; stroke-linecap:round; stroke-linejoin:round; opacity:.2; }
+    .stroke-path.animated { opacity:1; stroke:#fff; filter:drop-shadow(0 0 3px rgba(255,255,255,.35)); }
+    .stroke-start { fill:#2e7d32; stroke:#d8f5dc; stroke-width:5; }
+    .stroke-number { fill:#fff; font: bold 28px sans-serif; text-anchor:middle; dominant-baseline:central; }
+    .stroke-arrow { fill:#64b5f6; stroke:#d8ecff; stroke-width:3; }
+    .stroke-guide-caption { fill:#a5d6a7; font: bold 24px sans-serif; }
 
     @media (max-width: 600px) {
       header { padding: 8px 10px; }
@@ -251,6 +274,12 @@
     <div id="meaning-hint"></div>
     <div id="guide-text">ಅ</div>
     <canvas id="canvas"></canvas>
+    <svg id="stroke-guide-layer" viewBox="300 70 500 560" preserveAspectRatio="xMidYMid meet" aria-hidden="true" hidden></svg>
+    <div id="stroke-controls" aria-label="Stroke demonstration controls">
+      <button id="stroke-show" class="primary" type="button" onclick="startStrokeDemo()">✍️ Show</button>
+      <button id="stroke-pause" type="button" onclick="toggleStrokePause()" disabled>Pause</button>
+      <button id="stroke-replay" type="button" onclick="replayStrokeDemo()">Replay</button>
+    </div>
     <div id="rotate-hint" role="status">
       <span>📱↻ Rotate phone for wider words</span>
       <button type="button" onclick="dismissRotateHint()" aria-label="Dismiss hint">✕</button>
@@ -280,20 +309,18 @@
     </div>
     <button class="menu-item" type="button" onclick="openHowToUse()">How To Use</button>
     <button class="menu-item" type="button" onclick="closeMenu(); openFaq();">Listen Setup / FAQ</button>
-    <div id="app-version">Version 1.5.7</div>
+    <div id="app-version">Version 1.6.0</div>
   </aside>
 
   <dialog id="how-to-dialog">
-    <h2>How To Use</h2>
-    <ol>
-      <li>Choose a category from the dropdown.</li>
-      <li>Use Previous and Next to change the tracing item.</li>
-      <li>Trace the letter or word shown on the slate.</li>
-      <li>Press Listen to hear the current item.</li>
-      <li>Change pen color and chalk thickness (thin / medium / thick) using the footer.</li>
-      <li>Press Clear to erase the current tracing.</li>
-    </ol>
-    <button type="button" onclick="closeHowToUse()" style="background:#e53935;color:white;">Close</button>
+    <div class="howto-header">
+      <div class="faq-lang-toggle" role="group" aria-label="How to language">
+        <button id="btn-howto-kn" type="button" class="active" onclick="setHowToLang('kn')">ಕನ್ನಡ</button>
+        <button id="btn-howto-en" type="button" onclick="setHowToLang('en')">English</button>
+      </div>
+      <button id="howto-close" type="button" onclick="closeHowToUse()" aria-label="Close">✕</button>
+    </div>
+    <div id="howto-content"></div>
   </dialog>
 
   <script>
@@ -627,6 +654,155 @@
       renderFaqContent();
     }
 
+    /* --- How To content and independent Kannada / English toggle --- */
+    let howToLang = "kn";
+    const HOW_TO_COPY = {
+      kn: {
+        title: "ಬಳಸುವ ವಿಧಾನ",
+        intro: "ಮಕ್ಕಳ ಬರವಣಿಗೆ ಅಭ್ಯಾಸಕ್ಕಾಗಿ ಈ ಹಂತಗಳನ್ನು ಅನುಸರಿಸಿ:",
+        steps: [
+          "ಡ್ರಾಪ್‌ಡೌನ್ ಪಟ್ಟಿಯಿಂದ ಒಂದು ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+          "ಅಕ್ಷರ ಅಥವಾ ಪದ ಬದಲಾಯಿಸಲು ಹಿಂದಿನ (Prev) ಮತ್ತು ಮುಂದಿನ (Next) ಬಳಸಿ.",
+          "ಸ್ಲೇಟ್‌ನಲ್ಲಿ ಕಾಣಿಸುವ ಅಕ್ಷರ ಅಥವಾ ಪದವನ್ನು ಬೆರಳಿನಿಂದ ಅಥವಾ ಮೌಸ್‌ನಿಂದ ಬರೆಯಿರಿ.",
+          "ಪ್ರಸ್ತುತ ಅಕ್ಷರ ಅಥವಾ ಪದವನ್ನು ಕೇಳಲು Listen ಒತ್ತಿರಿ.",
+          "ಕೆಳಭಾಗದಲ್ಲಿ ಪೆನ್ನಿನ ಬಣ್ಣ ಮತ್ತು ದಪ್ಪವನ್ನು (ತೆಳು / ಮಧ್ಯಮ / ದಪ್ಪ) ಆಯ್ಕೆಮಾಡಿ.",
+          "ಬರೆದದ್ದನ್ನು ಅಳಿಸಲು Clear ಒತ್ತಿರಿ."
+        ],
+        tip: "ಸಲಹೆ: ಕನ್ನಡ ಸ್ವರಗಳಾದ ಅ ಮತ್ತು ಆ ಗೆ ✍️ Show ಒತ್ತಿ ಬರೆಯುವ ಕ್ರಮದ ಮಾರ್ಗದರ್ಶನವನ್ನು ವೀಕ್ಷಿಸಿ."
+      },
+      en: {
+        title: "How To Use",
+        intro: "Follow these steps to practise writing on the slate:",
+        steps: [
+          "Choose a category from the dropdown.",
+          "Use Previous and Next to change the tracing item.",
+          "Trace the letter or word shown on the slate using your finger or mouse.",
+          "Press Listen to hear the current letter or word.",
+          "Choose the pen colour and chalk thickness (thin / medium / thick) in the footer.",
+          "Press Clear to erase the current tracing."
+        ],
+        tip: "Tip: For the Kannada vowels ಅ and ಆ, press ✍️ Show to view the stroke-guide demonstration."
+      }
+    };
+
+    function renderHowToContent() {
+      const copy = HOW_TO_COPY[howToLang];
+      document.getElementById("btn-howto-kn").classList.toggle("active", howToLang === "kn");
+      document.getElementById("btn-howto-en").classList.toggle("active", howToLang === "en");
+      document.getElementById("howto-content").innerHTML =
+        "<h2>" + copy.title + "</h2>" +
+        "<p>" + copy.intro + "</p>" +
+        "<ol>" + copy.steps.map(function(step) { return "<li>" + step + "</li>"; }).join("") + "</ol>" +
+        "<div class=\"howto-tip\">" + copy.tip + "</div>";
+    }
+
+    function setHowToLang(lang) {
+      if (lang !== "kn" && lang !== "en") return;
+      howToLang = lang;
+      renderHowToContent();
+    }
+
+    /* --- Hybrid SVG stroke guide: first two Kannada vowels only ---
+       These are initial teaching-path drafts. Validate stroke order and direction
+       with a Kannada handwriting reference before extending to more characters. */
+    const strokeGuides = {
+      "ಅ": [
+        { d: "M520 150 C455 145 390 190 365 270 C335 365 385 475 485 505 C565 530 640 475 650 395 C660 315 595 260 525 270 C465 280 445 345 480 390 C510 430 570 430 595 390", start: [520,150], arrow: [595,390] }
+      ],
+      "ಆ": [
+        { d: "M485 155 C420 155 365 205 350 285 C330 380 385 485 480 510 C565 535 640 475 645 395 C650 320 590 270 525 275 C465 280 440 345 475 390 C510 435 570 430 595 390", start: [485,155], arrow: [595,390] },
+        { d: "M690 205 C750 250 770 330 755 405 C745 455 720 490 690 510", start: [690,205], arrow: [690,510] }
+      ]
+    };
+    let strokeAnimations = [];
+    let strokeRunToken = 0;
+
+    function clearStrokeAnimations() {
+      strokeRunToken++;
+      strokeAnimations.forEach(function(animation) { try { animation.cancel(); } catch (e) {} });
+      strokeAnimations = [];
+      const layer = document.getElementById("stroke-guide-layer");
+      layer.innerHTML = "";
+    }
+
+    function renderStrokeGuide(character) {
+      clearStrokeAnimations();
+      const layer = document.getElementById("stroke-guide-layer");
+      const controls = document.getElementById("stroke-controls");
+      const guide = document.getElementById("guide-text");
+      const paths = strokeGuides[character];
+      const supported = currentCat === "kn_vowels" && !!paths;
+      layer.hidden = !supported;
+      controls.classList.toggle("show", supported);
+      guide.classList.toggle("stroke-guided", supported);
+      if (!supported) return;
+
+      const pathMarkup = paths.map(function(stroke, i) {
+        const n = i + 1;
+        return '<path class="stroke-path" id="stroke-path-' + n + '" d="' + stroke.d + '" marker-end="url(#stroke-arrowhead)" />' +
+          '<circle class="stroke-start" cx="' + stroke.start[0] + '" cy="' + stroke.start[1] + '" r="25" />' +
+          '<text class="stroke-number" x="' + stroke.start[0] + '" y="' + stroke.start[1] + '">' + n + '</text>';
+      }).join("");
+      layer.innerHTML = '<defs><marker id="stroke-arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path class="stroke-arrow" d="M0,0 L0,6 L7,3 z" /></marker></defs>' +
+        '<g>' + pathMarkup + '</g>';
+      paths.forEach(function(_, i) {
+        const path = layer.querySelector("#stroke-path-" + (i + 1));
+        const length = path.getTotalLength();
+        path.style.strokeDasharray = String(length);
+        path.style.strokeDashoffset = String(length);
+      });
+      document.getElementById("stroke-show").disabled = false;
+      document.getElementById("stroke-pause").disabled = true;
+      document.getElementById("stroke-pause").textContent = "Pause";
+    }
+
+    async function runStrokeAnimation(token) {
+      const layer = document.getElementById("stroke-guide-layer");
+      const paths = Array.from(layer.querySelectorAll(".stroke-path"));
+      const showButton = document.getElementById("stroke-show");
+      const pauseButton = document.getElementById("stroke-pause");
+      showButton.disabled = true;
+      pauseButton.disabled = false;
+      for (const path of paths) {
+        if (token !== strokeRunToken) return;
+        path.classList.add("animated");
+        const length = path.getTotalLength();
+        const animation = path.animate(
+          [{ strokeDashoffset: length }, { strokeDashoffset: 0 }],
+          { duration: Math.max(900, length * 2.2), easing: "ease-in-out", fill: "forwards" }
+        );
+        strokeAnimations.push(animation);
+        try { await animation.finished; } catch (e) { return; }
+        if (token !== strokeRunToken) return;
+      }
+      showButton.disabled = false;
+      pauseButton.disabled = true;
+      pauseButton.textContent = "Pause";
+    }
+
+    function startStrokeDemo() {
+      const layer = document.getElementById("stroke-guide-layer");
+      const paths = Array.from(layer.querySelectorAll(".stroke-path"));
+      if (!paths.length) return;
+      clearStrokeAnimations();
+      // Rebuild to reset the dash state and start dots for a clean demonstration.
+      const character = curriculum[currentCat][idx].text;
+      renderStrokeGuide(character);
+      const token = strokeRunToken;
+      runStrokeAnimation(token);
+    }
+
+    function toggleStrokePause() {
+      const pauseButton = document.getElementById("stroke-pause");
+      const active = strokeAnimations.some(function(animation) { return animation.playState === "running"; });
+      strokeAnimations.forEach(function(animation) {
+        if (active) animation.pause(); else animation.play();
+      });
+      pauseButton.textContent = active ? "Resume" : "Pause";
+    }
+
+    function replayStrokeDemo() { startStrokeDemo(); }
+
     function speakCurrent() {
       if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
         openFaq();
@@ -780,6 +956,7 @@
       const guide = document.getElementById("guide-text");
       guide.textContent = item.text;
       fitGuide();
+      renderStrokeGuide(item.text);
       updateRotateHint();
       document.getElementById("meaning-hint").textContent = item.hint;
       document.getElementById("item-counter").textContent = (idx + 1) + " / " + list.length;
@@ -887,6 +1064,7 @@
 
     function openHowToUse() {
       closeMenu();
+      renderHowToContent();
       const dialog = document.getElementById("how-to-dialog");
       if (typeof dialog.showModal === "function") dialog.showModal();
       else dialog.setAttribute("open", "");
