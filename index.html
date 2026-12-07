@@ -26,9 +26,13 @@
       font-weight: bold; cursor: pointer;
     }
     select { background: #2c3e35; color: white; flex: 1; text-align: center; }
-    #speak-btn { background: #2e7d32; color: white; display: flex; align-items: center; gap: 5px; }
+    #speak-btn {
+      background: #2e7d32; color: white; display: flex; align-items: center;
+      justify-content: center; gap: 5px; flex: 0 0 auto;
+    }
     #speak-btn:active { transform: scale(0.95); }
     #speak-btn.speaking { background: #1565c0; }
+
     #slate-container {
       position: relative; flex: 1; display: flex; flex-direction: column;
       justify-content: center; align-items: center; padding: 16px;
@@ -52,26 +56,66 @@
       width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; padding: 0;
     }
     .color-btn.active { transform: scale(1.2); border-color: #4caf50; }
-    #listen-controls { display: flex; align-items: center; gap: 6px; }
-    #listen-help-btn {
-      width: 34px; height: 34px; padding: 0; border-radius: 50%;
-      background: #54635b; color: white; font-size: 18px;
-    }
+
+    /* Native Setup & FAQ Dialog */
     #faq-dialog {
-      max-width: 420px; width: calc(100% - 32px); border: none; border-radius: 12px;
-      padding: 18px; background: #26352d; color: white;
+      max-width: 440px; width: calc(100% - 32px); border: 1px solid #375445;
+      border-radius: 14px; padding: 18px; background: #26352d; color: white;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
-    #faq-dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
-    #faq-dialog h2 { margin: 0 0 12px; font-size: 20px; }
-    #faq-dialog h3 { margin: 0 0 6px; color: #a5d6a7; font-size: 16px; }
-    #faq-dialog p { margin: 0 0 14px; line-height: 1.45; font-size: 14px; }
-    #faq-dialog ol { margin: 0 0 14px; padding-left: 20px; line-height: 1.45; font-size: 14px; }
-    #faq-close { float: right; background: #e53935; color: white; }
-    #faq-dialog .faq-links { display: grid; gap: 8px; margin: 12px 0; }
-    #faq-dialog .faq-links a {
-      display: block; padding: 10px 12px; border-radius: 8px;
-      background: #375445; color: #fff; text-decoration: none;
+    #faq-dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    .faq-header {
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 12px;
     }
+    .faq-lang-toggle {
+      display: inline-flex; background: #141c18; border-radius: 8px; padding: 3px;
+    }
+    .faq-lang-toggle button {
+      background: transparent; color: #a5d6a7; padding: 5px 10px;
+      font-size: 13px; border-radius: 6px;
+    }
+    .faq-lang-toggle button.active {
+      background: #2e7d32; color: #fff;
+    }
+    .faq-badge {
+      font-size: 12px; background: #375445; color: #a5d6a7;
+      padding: 4px 10px; border-radius: 999px; font-weight: bold;
+    }
+    #faq-close {
+      background: #54635b; color: white; padding: 6px 10px; font-size: 14px;
+    }
+    #faq-dialog h2 { margin: 0 0 8px; font-size: 19px; color: #fff; }
+    #faq-dialog p { margin: 0 0 12px; line-height: 1.45; font-size: 14px; color: #e0e7e3; }
+    #faq-dialog ol { margin: 0 0 14px; padding-left: 20px; line-height: 1.5; font-size: 14px; }
+    #faq-dialog li { margin-bottom: 8px; }
+    #faq-dialog li small { display: block; color: #a5d6a7; margin-top: 2px; }
+    .faq-note {
+      background: #141c18; border-left: 3px solid #ffeb3b; color: #fff9c4;
+      padding: 9px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 14px;
+    }
+    .faq-actions {
+      display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; margin-bottom: 12px;
+    }
+    .faq-actions a, .faq-actions button {
+      font-size: 13px; padding: 9px 12px; border-radius: 8px;
+      text-decoration: none; font-weight: bold; text-align: center;
+    }
+    .faq-btn-secondary { background: #375445; color: #fff; }
+    .faq-btn-primary { background: #2e7d32; color: #fff; }
+    .faq-platforms {
+      border-top: 1px solid #375445; padding-top: 10px;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      font-size: 12px; color: #a5d6a7;
+    }
+    .faq-platforms button {
+      background: #141c18; color: #fff; padding: 4px 8px;
+      font-size: 11px; border-radius: 6px; border: 1px solid #375445;
+    }
+    .faq-platforms button.active {
+      border-color: #4caf50; background: #2c3e35;
+    }
+
     #hamburger-btn {
       width: 40px; height: 40px; flex: 0 0 40px; padding: 0;
       background: #2c3e35; color: white; font-size: 22px;
@@ -112,267 +156,456 @@
         padding: 8px 6px; font-size: 13px;
         overflow: hidden; text-overflow: ellipsis;
       }
-      #listen-controls { flex: 0 0 auto; gap: 4px; }
       #speak-btn {
-        height: 40px; max-width: 92px; padding: 8px 9px;
+        height: 40px; padding: 8px 11px;
         font-size: 13px; white-space: nowrap;
       }
-      #listen-help-btn { width: 40px; height: 40px; flex: 0 0 40px; padding: 0; }
       #hamburger-btn { width: 40px; height: 40px; }
     }
-
     @media (max-width: 360px) {
       header { padding-inline: 6px; }
       .top-row { gap: 4px; }
-      #speak-btn { max-width: 78px; padding-inline: 7px; }
+      #speak-btn { padding-inline: 8px; }
       #category-select, select { font-size: 12px; }
     }
   </style>
 </head>
 <body>
-
-<header>
-  <div class="top-row">
-    <button id="hamburger-btn" type="button" onclick="toggleMenu()" aria-label="Open menu" title="Menu">☰</button>
-    <select id="category-select" onchange="changeCategory()">
-      <option value="kn_vowels">ಕನ್ನಡ ಸ್ವರಗಳು (Kannada Vowels)</option>
-      <option value="kn_consonants">ಕನ್ನಡ ವ್ಯಂಜನಗಳು (Kannada Consonants)</option>
-      <option value="kn_words">ಕನ್ನಡ ಪದಗಳು (Kannada Words)</option>
-      <option value="kn_numbers">ಕನ್ನಡ ಸಂಖ್ಯೆಗಳು (Kannada ೧ - ೧೦೦)</option>
-      <option value="en_upper">English A - Z (Uppercase)</option>
-      <option value="en_lower">English a - z (Lowercase)</option>
-      <option value="en_words">English Words</option>
-    </select>
-    <div id="listen-controls">
-      <button id="speak-btn" onclick="speakCurrent()">🔊 Listen</button>
-      <button id="listen-help-btn" type="button" onclick="openFaq()" aria-label="Listen help" title="Listen help">?</button>
+  <header>
+    <div class="top-row">
+      <button id="hamburger-btn" type="button" onclick="toggleMenu()" aria-label="Open menu" title="Menu">☰</button>
+      <select id="category-select" onchange="changeCategory()">
+        <option value="kn_vowels">ಕನ್ನಡ ಸ್ವರಗಳು (Kannada Vowels)</option>
+        <option value="kn_consonants">ಕನ್ನಡ ವ್ಯಂಜನಗಳು (Kannada Consonants)</option>
+        <option value="kn_words">ಕನ್ನಡ ಪದಗಳು (Kannada Words)</option>
+        <option value="kn_numbers">ಕನ್ನಡ ಸಂಖ್ಯೆಗಳು (Kannada ೧ - ೧೦೦)</option>
+        <option value="en_upper">English A - Z (Uppercase)</option>
+        <option value="en_lower">English a - z (Lowercase)</option>
+        <option value="en_words">English Words</option>
+      </select>
+      <button id="speak-btn" type="button" onclick="speakCurrent()">🔊 Listen</button>
     </div>
+    <div class="top-row">
+      <button type="button" onclick="changeItem(-1)">◀ Prev</button>
+      <div id="item-counter" style="font-size: 16px; font-weight: bold;">1 / 15</div>
+      <button type="button" onclick="changeItem(1)">Next ▶</button>
+    </div>
+  </header>
+
+  <dialog id="faq-dialog">
+    <div class="faq-header">
+      <div class="faq-lang-toggle">
+        <button id="btn-lang-kn" type="button" class="active" onclick="setFaqLang('kn')">ಕನ್ನಡ</button>
+        <button id="btn-lang-en" type="button" onclick="setFaqLang('en')">English</button>
+      </div>
+      <span id="faq-platform-badge" class="faq-badge">Android</span>
+      <button id="faq-close" type="button" onclick="closeFaq()" aria-label="Close">✕</button>
+    </div>
+
+    <div id="faq-dynamic-body"></div>
+
+    <div class="faq-platforms">
+      <span id="faq-switch-label">ಬೇರೆ ಸಾಧನ:</span>
+      <button type="button" data-os="android" onclick="setFaqPlatform('android')">Android</button>
+      <button type="button" data-os="ios" onclick="setFaqPlatform('ios')">iPhone</button>
+      <button type="button" data-os="windows" onclick="setFaqPlatform('windows')">Windows</button>
+      <button type="button" data-os="mac" onclick="setFaqPlatform('mac')">Mac</button>
+    </div>
+  </dialog>
+
+  <div id="slate-container">
+    <div id="meaning-hint"></div>
+    <div id="guide-text">ಅ</div>
+    <canvas id="canvas"></canvas>
   </div>
-  <div class="top-row">
-    <button onclick="changeItem(-1)">◀ Prev</button>
-    <div id="item-counter" style="font-size: 16px; font-weight: bold;">1 / 15</div>
-    <button onclick="changeItem(1)">Next ▶</button>
-  </div>
-</header>
 
-<dialog id="faq-dialog">
-  <button id="faq-close" type="button" onclick="closeFaq()">Close</button>
-  <h2>Listen FAQ</h2>
-  <h3>Cannot hear Kannada pronunciation</h3>
-  <p>The browser may not have a Kannada voice installed. Install or enable a Kannada language/speech voice and then press Listen again.</p>
-  <ol>
-    <li>Choose your device below and install Kannada language or speech support.</li>
-    <li>Restart the browser or app after installation.</li>
-    <li>Select Kannada as a preferred language if prompted.</li>
-  </ol>
-  <div class="faq-links">
-    <a href="https://support.microsoft.com/en-us/windows/hardware/input-devices/manage-the-language-and-keyboard-input-layout-settings-in-windows" target="_blank" rel="noopener noreferrer">Windows — add Kannada language</a>
-    <a href="https://support.apple.com/guide/mac-help/write-in-another-language-on-mac-mh26684/mac" target="_blank" rel="noopener noreferrer">Mac — add an input language</a>
-    <a href="https://support.google.com/android/answer/14170487" target="_blank" rel="noopener noreferrer">Android — change language and voice settings</a>
-    <a href="https://support.apple.com/guide/iphone/change-the-language-and-region-iphe4b9fbc3a/ios" target="_blank" rel="noopener noreferrer">iPhone — change language and region</a>
-  </div>
-</dialog>
+  <footer>
+    <div style="display: flex; gap: 10px;">
+      <button class="color-btn active" style="background: #ffffff;" onclick="setColor('#ffffff', this)"></button>
+      <button class="color-btn" style="background: #ffeb3b;" onclick="setColor('#ffeb3b', this)"></button>
+      <button class="color-btn" style="background: #ff80ab;" onclick="setColor('#ff80ab', this)"></button>
+      <button class="color-btn" style="background: #4fc3f7;" onclick="setColor('#4fc3f7', this)"></button>
+    </div>
+    <div style="font-size: 12px; color: #9caea3;">1.5.6</div>
+    <button style="background: #e53935; color: white;" onclick="clearCanvas()">Clear</button>
+  </footer>
 
-<div id="slate-container">
-  <div id="meaning-hint"></div>
-  <div id="guide-text">ಅ</div>
-  <canvas id="canvas"></canvas>
-</div>
+  <div id="menu-backdrop" onclick="closeMenu()"></div>
+  <aside id="side-menu" aria-label="Main menu">
+    <div id="menu-header">
+      <h2>Menu</h2>
+      <button id="menu-close" type="button" onclick="closeMenu()" aria-label="Close menu">✕</button>
+    </div>
+    <button class="menu-item" type="button" onclick="openHowToUse()">How To Use</button>
+    <button class="menu-item" type="button" onclick="closeMenu(); openFaq();">Listen Setup / FAQ</button>
+  </aside>
 
-<footer>
-  <div style="display: flex; gap: 10px;">
-    <button class="color-btn active" style="background: #ffffff;" onclick="setColor('#ffffff', this)"></button>
-    <button class="color-btn" style="background: #ffeb3b;" onclick="setColor('#ffeb3b', this)"></button>
-    <button class="color-btn" style="background: #ff80ab;" onclick="setColor('#ff80ab', this)"></button>
-    <button class="color-btn" style="background: #4fc3f7;" onclick="setColor('#4fc3f7', this)"></button>
-  </div>
-  <div style="font-size: 12px; color: #9caea3;">1.5.5</div>
-  <button style="background: #e53935; color: white;" onclick="clearCanvas()">Clear</button>
-</footer>
+  <dialog id="how-to-dialog">
+    <h2>How To Use</h2>
+    <ol>
+      <li>Choose a category from the dropdown.</li>
+      <li>Use Previous and Next to change the tracing item.</li>
+      <li>Trace the letter or word shown on the slate.</li>
+      <li>Press Listen to hear the current item.</li>
+      <li>Change pen color using the buttons in the footer.</li>
+      <li>Press Clear to erase the current tracing.</li>
+    </ol>
+    <button type="button" onclick="closeHowToUse()" style="background:#e53935;color:white;">Close</button>
+  </dialog>
 
-<div id="menu-backdrop" onclick="closeMenu()"></div>
-<aside id="side-menu" aria-label="Main menu">
-  <div id="menu-header">
-    <h2>Menu</h2>
-    <button id="menu-close" type="button" onclick="closeMenu()" aria-label="Close menu">✕</button>
-  </div>
-  <button class="menu-item" type="button" onclick="openHowToUse()">How To Use</button>
-  <button class="menu-item" type="button" onclick="closeMenu(); openFaq();">Listen FAQ</button>
-</aside>
-
-<dialog id="how-to-dialog">
-  <h2>How To Use</h2>
-  <ol>
-    <li>Choose a category from the dropdown.</li>
-    <li>Use Previous and Next to change the tracing item.</li>
-    <li>Trace the letter or word shown on the slate.</li>
-    <li>Press Listen to hear the current item.</li>
-    <li>Change pen color using the buttons in the footer.</li>
-    <li>Press Clear to erase the current tracing.</li>
-  </ol>
-  <button type="button" onclick="closeHowToUse()" style="background:#e53935;color:white;">Close</button>
-</dialog>
-
-<script>
-  const knDigits = ['೦', '೧', '೨', '೩', '೪', '೫', '೬', '೭', '೮', '೯'];
-  function toKannadaNum(n) {
-    return String(n).split('').map(function(d) {
-      return knDigits[parseInt(d, 10)];
-    }).join('');
-  }
-
-  const knNumbersList = Array.from({ length: 100 }, function(_, i) {
-    const num = i + 1;
-    const knText = toKannadaNum(num);
-    return { text: knText, hint: "Number " + num, speak: String(num), lang: "kn-IN" };
-  });
-
-  const enNumbersList = Array.from({ length: 100 }, function(_, i) {
-    const num = i + 1;
-    return { text: String(num), hint: "Number " + num, speak: String(num), lang: "en-US" };
-  });
-
-  const enUpperList = Array.from({ length: 26 }, function(_, i) {
-    const ch = String.fromCharCode(65 + i);
-    return { text: ch, hint: "Capital " + ch, speak: ch.toLowerCase(), lang: "en-US" };
-  });
-
-  const enLowerList = Array.from({ length: 26 }, function(_, i) {
-    const ch = String.fromCharCode(97 + i);
-    return { text: ch, hint: "Small " + ch, speak: ch, lang: "en-US" };
-  });
-
-  const curriculum = {
-    kn_vowels: [
-      { text: "ಅ", hint: "a (ಅಮ್ಮ - Amma - Mother)", speak: "ಅ ಅಮ್ಮ", lang: "kn-IN" },
-      { text: "ಆ", hint: "aa (ಆನೆ - Aane - Elephant)", speak: "ಆ ಆನೆ", lang: "kn-IN" },
-      { text: "ಇ", hint: "i (ಇಲಿ - Ili - Rat)", speak: "ಇ ಇಲಿ", lang: "kn-IN" },
-      { text: "ಈ", hint: "ee (ಈಶ್ವರ - Eeshwara - God)", speak: "ಈ ಈಶ್ವರ", lang: "kn-IN" },
-      { text: "ಉ", hint: "u (ಉಂಗುರ - Ungura - Ring)", speak: "ಉ ಉಂಗುರ", lang: "kn-IN" },
-      { text: "ಊ", hint: "oo (ಊಟ - Oota - Meal)", speak: "ಊ ಊಟ", lang: "kn-IN" },
-      { text: "ಋ", hint: "ru (ಋಷಿ - Rushi - Sage)", speak: "ಋ ಋಷಿ", lang: "kn-IN" },
-      { text: "ಎ", hint: "e (ಎಲೆ - Ele - Leaf)", speak: "ಎ ಎಲೆ", lang: "kn-IN" },
-      { text: "ಏ", hint: "ae (ಏಣಿ - Eeni - Ladder)", speak: "ಏ ಏಣಿ", lang: "kn-IN" },
-      { text: "ಐ", hint: "ai (ಐದು - Aidu - Five)", speak: "ಐ ಐದು", lang: "kn-IN" },
-      { text: "ಒ", hint: "o (ಒಂಟೆ - Onte - Camel)", speak: "ಒ ಒಂಟೆ", lang: "kn-IN" },
-      { text: "ಓ", hint: "oo (ಓದು - Odu - Read)", speak: "ಓ ಓದು", lang: "kn-IN" },
-      { text: "ಔ", hint: "au (ಔಷಧ - Aushadha - Medicine)", speak: "ಔ ಔಷಧ", lang: "kn-IN" },
-      { text: "ಅಂ", hint: "am (ಅಂಗಡಿ - Angadi - Shop)", speak: "ಅಂ ಅಂಗಡಿ", lang: "kn-IN" },
-      { text: "ಅಃ", hint: "aha (ಅಃ - Aha - Ah)", speak: "ಅಃ", lang: "kn-IN" }
-    ],
-    kn_consonants: [
-      { text: "ಕ", hint: "ka (ಕಮಲ - Kamala - Lotus)", speak: "ಕ ಕಮಲ", lang: "kn-IN" },
-      { text: "ಖ", hint: "kha (ಖಡ್ಗ - Khadga - Sword)", speak: "ಖ ಖಡ್ಗ", lang: "kn-IN" },
-      { text: "ಗ", hint: "ga (ಗಣಪತಿ - Ganapati - Lord Ganesha)", speak: "ಗ ಗಣಪತಿ", lang: "kn-IN" },
-      { text: "ಘ", hint: "gha (ಘಂಟೆ - Ghante - Bell)", speak: "ಘ ಘಂಟೆ", lang: "kn-IN" },
-      { text: "ಙ", hint: "nga (ಙ - Nga - Nasal sound)", speak: "ಙ", lang: "kn-IN" },
-      { text: "ಚ", hint: "cha (ಚಮಚ - Chamacha - Spoon)", speak: "ಚ ಚಮಚ", lang: "kn-IN" },
-      { text: "ಛ", hint: "chha (ಛತ್ರಿ - Chhatri - Umbrella)", speak: "ಛ ಛತ್ರಿ", lang: "kn-IN" },
-      { text: "ಜ", hint: "ja (ಜನ - Jana - People)", speak: "ಜ ಜನ", lang: "kn-IN" },
-      { text: "ಝ", hint: "jha (ಝರಿ - Jhari - Stream)", speak: "ಝ ಝರಿ", lang: "kn-IN" },
-      { text: "ಞ", hint: "nya (ಞ - Nya - Nasal sound)", speak: "ಞ", lang: "kn-IN" },
-      { text: "ಟ", hint: "ṭa (ಟಗರು - Tagaru - Ram)", speak: "ಟ ಟಗರು", lang: "kn-IN" },
-      { text: "ಠ", hint: "ṭha (ಠಕ್ಕ - Thakka - Trickster)", speak: "ಠ ಠಕ್ಕ", lang: "kn-IN" },
-      { text: "ಡ", hint: "ḍa (ಡಮರು - Damaru - Small drum)", speak: "ಡ ಡಮರು", lang: "kn-IN" },
-      { text: "ಢ", hint: "ḍha (ಢಕ್ಕೆ - Dhakke - Drum)", speak: "ಢ ಢಕ್ಕೆ", lang: "kn-IN" },
-      { text: "ಣ", hint: "ṇa (ಹಣ - Hana - Money)", speak: "ಣ ಹಣ", lang: "kn-IN" },
-      { text: "ತ", hint: "ta (ತಬಲ - Tabala - Tabla)", speak: "ತ ತಬಲ", lang: "kn-IN" },
-      { text: "ಥ", hint: "tha (ರಥ - Ratha - Chariot)", speak: "ಥ ರಥ", lang: "kn-IN" },
-      { text: "ದ", hint: "da (ದಸರಾ - Dasara - Dussehra)", speak: "ದ ದಸರಾ", lang: "kn-IN" },
-      { text: "ಧ", hint: "dha (ಧನ - Dhana - Wealth)", speak: "ಧ ಧನ", lang: "kn-IN" },
-      { text: "ನ", hint: "na (ನವಿಲು - Navilu - Peacock)", speak: "ನ ನವಿಲು", lang: "kn-IN" },
-      { text: "ಪ", hint: "pa (ಪಟ - Pata - Kite)", speak: "ಪ ಪಟ", lang: "kn-IN" },
-      { text: "ಫ", hint: "pha (ಫಲ - Phala - Fruit)", speak: "ಫ ಫಲ", lang: "kn-IN" },
-      { text: "ಬ", hint: "ba (ಬಸ್ಸು - Bassu - Bus)", speak: "ಬ ಬಸ್ಸು", lang: "kn-IN" },
-      { text: "ಭ", hint: "bha (ಭವನ - Bhavana - Building)", speak: "ಭ ಭವನ", lang: "kn-IN" },
-      { text: "ಮ", hint: "ma (ಮನೆ - Mane - House)", speak: "ಮ ಮನೆ", lang: "kn-IN" },
-      { text: "ಯ", hint: "ya (ಯಂತ್ರ - Yantra - Machine)", speak: "ಯ ಯಂತ್ರ", lang: "kn-IN" },
-      { text: "ರ", hint: "ra (ರವಿ - Ravi - Sun)", speak: "ರ ರವಿ", lang: "kn-IN" },
-      { text: "ಲ", hint: "la (ಲಡ್ಡು - Laddu - Sweet)", speak: "ಲ ಲಡ್ಡು", lang: "kn-IN" },
-      { text: "ವ", hint: "va (ವನ - Vana - Forest)", speak: "ವ ವನ", lang: "kn-IN" },
-      { text: "ಶ", hint: "sha (ಶಂಖ - Shankha - Conch)", speak: "ಶ ಶಂಖ", lang: "kn-IN" },
-      { text: "ಷ", hint: "ṣha (ಷಟ್ಕೋನ - Shatkona - Hexagon)", speak: "ಷ ಷಟ್ಕೋನ", lang: "kn-IN" },
-      { text: "ಸ", hint: "sa (ಸರ - Sara - Necklace)", speak: "ಸ ಸರ", lang: "kn-IN" },
-      { text: "ಹ", hint: "ha (ಹಂಸ - Hamsa - Swan)", speak: "ಹ ಹಂಸ", lang: "kn-IN" },
-      { text: "ಳ", hint: "ḷa (ಹಳದಿ - Haladi - Yellow)", speak: "ಳ ಹಳದಿ", lang: "kn-IN" }
-    ],
-    kn_words: [
-      { text: "ಅಮ್ಮ", hint: "Amma (Mother)", speak: "ಅಮ್ಮ", lang: "kn-IN" },
-      { text: "ಅಪ್ಪ", hint: "Appa (Father)", speak: "ಅಪ್ಪ", lang: "kn-IN" },
-      { text: "ಮನೆ", hint: "Mane (House)", speak: "ಮನೆ", lang: "kn-IN" },
-      { text: "ಆನೆ", hint: "Aane (Elephant)", speak: "ಆನೆ", lang: "kn-IN" },
-      { text: "ನಾಯಿ", hint: "Naayi (Dog)", speak: "ನಾಯಿ", lang: "kn-IN" },
-      { text: "ಬೆಕ್ಕು", hint: "Bekku (Cat)", speak: "ಬೆಕ್ಕು", lang: "kn-IN" },
-      { text: "ಮರ", hint: "Mara (Tree)", speak: "ಮರ", lang: "kn-IN" },
-      { text: "ಹೂವು", hint: "Hoovu (Flower)", speak: "ಹೂವು", lang: "kn-IN" },
-      { text: "ನೀರು", hint: "Neeru (Water)", speak: "ನೀರು", lang: "kn-IN" },
-      { text: "ಚಂದ್ರ", hint: "Chandra (Moon)", speak: "ಚಂದ್ರ", lang: "kn-IN" },
-      { text: "ಸೂರ್ಯ", hint: "Surya (Sun)", speak: "ಸೂರ್ಯ", lang: "kn-IN" },
-      { text: "ಶಾಲೆ", hint: "Shaale (School)", speak: "ಶಾಲೆ", lang: "kn-IN" }
-    ],
-    kn_numbers: knNumbersList,
-    en_upper: enUpperList,
-    en_lower: enLowerList,
-    en_words: [
-      { text: "CAT", hint: "Cat", speak: "Cat", lang: "en-US" },
-      { text: "DOG", hint: "Dog", speak: "Dog", lang: "en-US" },
-      { text: "SUN", hint: "Sun", speak: "Sun", lang: "en-US" },
-      { text: "MOON", hint: "Moon", speak: "Moon", lang: "en-US" },
-      { text: "TREE", hint: "Tree", speak: "Tree", lang: "en-US" },
-      { text: "BALL", hint: "Ball", speak: "Ball", lang: "en-US" },
-      { text: "STAR", hint: "Star", speak: "Star", lang: "en-US" },
-      { text: "FISH", hint: "Fish", speak: "Fish", lang: "en-US" },
-      { text: "APPLE", hint: "Apple", speak: "Apple", lang: "en-US" },
-      { text: "HOUSE", hint: "House", speak: "House", lang: "en-US" }
-    ],
-    en_numbers: enNumbersList
-  };
-
-  let currentCat = "kn_vowels";
-  let idx = 0;
-  let drawing = false;
-  let color = "#ffffff";
-  let strokeWidth = 18;
-
-  const canvas = document.getElementById("canvas");
-  const ctx = canvas.getContext("2d");
-
-  function applyBrushStyle() {
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = strokeWidth;
-    ctx.strokeStyle = color;
-  }
-
-  function resize() {
-    canvas.width = canvas.offsetWidth;
-    canvas.height = canvas.offsetHeight;
-    applyBrushStyle();
-  }
-  window.addEventListener("resize", resize);
-  resize();
-
-  function speakCurrent() {
-    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
-      alert("Listen is not supported in this browser.");
-      return;
+  <script>
+    const knDigits = ['೦', '೧', '೨', '೩', '೪', '೫', '೬', '೭', '೮', '೯'];
+    function toKannadaNum(n) {
+      return String(n).split('').map(function(d) {
+        return knDigits[parseInt(d, 10)];
+      }).join('');
     }
 
-    window.speechSynthesis.cancel();
+    const knNumbersList = Array.from({ length: 100 }, function(_, i) {
+      const num = i + 1;
+      const knText = toKannadaNum(num);
+      return { text: knText, hint: "Number " + num, speak: String(num), lang: "kn-IN" };
+    });
 
-    const item = curriculum[currentCat][idx];
-    const speakButton = document.getElementById("speak-btn");
+    const enNumbersList = Array.from({ length: 100 }, function(_, i) {
+      const num = i + 1;
+      return { text: String(num), hint: "Number " + num, speak: String(num), lang: "en-US" };
+    });
 
-    function startUtterance() {
+    const enUpperList = Array.from({ length: 26 }, function(_, i) {
+      const ch = String.fromCharCode(65 + i);
+      return { text: ch, hint: "Capital " + ch, speak: ch.toLowerCase(), lang: "en-US" };
+    });
+
+    const enLowerList = Array.from({ length: 26 }, function(_, i) {
+      const ch = String.fromCharCode(97 + i);
+      return { text: ch, hint: "Small " + ch, speak: ch, lang: "en-US" };
+    });
+
+    const curriculum = {
+      kn_vowels: [
+        { text: "ಅ", hint: "a (ಅಮ್ಮ - Amma - Mother)", speak: "ಅ ಅಮ್ಮ", lang: "kn-IN" },
+        { text: "ಆ", hint: "aa (ಆನೆ - Aane - Elephant)", speak: "ಆ ಆನೆ", lang: "kn-IN" },
+        { text: "ಇ", hint: "i (ಇಲಿ - Ili - Rat)", speak: "ಇ ಇಲಿ", lang: "kn-IN" },
+        { text: "ಈ", hint: "ee (ಈಶ್ವರ - Eeshwara - God)", speak: "ಈ ಈಶ್ವರ", lang: "kn-IN" },
+        { text: "ಉ", hint: "u (ಉಂಗುರ - Ungura - Ring)", speak: "ಉ ಉಂಗುರ", lang: "kn-IN" },
+        { text: "ಊ", hint: "oo (ಊಟ - Oota - Meal)", speak: "ಊ ಊಟ", lang: "kn-IN" },
+        { text: "ಋ", hint: "ru (ಋಷಿ - Rushi - Sage)", speak: "ಋ ಋಷಿ", lang: "kn-IN" },
+        { text: "ಎ", hint: "e (ಎಲೆ - Ele - Leaf)", speak: "ಎ ಎಲೆ", lang: "kn-IN" },
+        { text: "ಏ", hint: "ae (ಏಣಿ - Eeni - Ladder)", speak: "ಏ ಏಣಿ", lang: "kn-IN" },
+        { text: "ಐ", hint: "ai (ಐದು - Aidu - Five)", speak: "ಐ ಐದು", lang: "kn-IN" },
+        { text: "ಒ", hint: "o (ಒಂಟೆ - Onte - Camel)", speak: "ಒ ಒಂಟೆ", lang: "kn-IN" },
+        { text: "ಓ", hint: "oo (ಓದು - Odu - Read)", speak: "ಓ ಓದು", lang: "kn-IN" },
+        { text: "ಔ", hint: "au (ಔಷಧ - Aushadha - Medicine)", speak: "ಔ ಔಷಧ", lang: "kn-IN" },
+        { text: "ಅಂ", hint: "am (ಅಂಗಡಿ - Angadi - Shop)", speak: "ಅಂ ಅಂಗಡಿ", lang: "kn-IN" },
+        { text: "ಅಃ", hint: "aha (ಅಃ - Aha - Ah)", speak: "ಅಃ", lang: "kn-IN" }
+      ],
+      kn_consonants: [
+        { text: "ಕ", hint: "ka (ಕಮಲ - Kamala - Lotus)", speak: "ಕ ಕಮಲ", lang: "kn-IN" },
+        { text: "ಖ", hint: "kha (ಖಡ್ಗ - Khadga - Sword)", speak: "ಖ ಖಡ್ಗ", lang: "kn-IN" },
+        { text: "ಗ", hint: "ga (ಗಣಪತಿ - Ganapati - Lord Ganesha)", speak: "ಗ ಗಣಪತಿ", lang: "kn-IN" },
+        { text: "ಘ", hint: "gha (ಘಂಟೆ - Ghante - Bell)", speak: "ಘ ಘಂಟೆ", lang: "kn-IN" },
+        { text: "ಙ", hint: "nga (ಙ - Nga - Nasal sound)", speak: "ಙ", lang: "kn-IN" },
+        { text: "ಚ", hint: "cha (ಚಮಚ - Chamacha - Spoon)", speak: "ಚ ಚಮಚ", lang: "kn-IN" },
+        { text: "ಛ", hint: "chha (ಛತ್ರಿ - Chhatri - Umbrella)", speak: "ಛ ಛತ್ರಿ", lang: "kn-IN" },
+        { text: "ಜ", hint: "ja (ಜನ - Jana - People)", speak: "ಜ ಜನ", lang: "kn-IN" },
+        { text: "ಝ", hint: "jha (ಝರಿ - Jhari - Stream)", speak: "ಝ ಝರಿ", lang: "kn-IN" },
+        { text: "ಞ", hint: "nya (ಞ - Nya - Nasal sound)", speak: "ಞ", lang: "kn-IN" },
+        { text: "ಟ", hint: "ṭa (ಟಗರು - Tagaru - Ram)", speak: "ಟ ಟಗರು", lang: "kn-IN" },
+        { text: "ಠ", hint: "ṭha (ಠಕ್ಕ - Thakka - Trickster)", speak: "ಠ ಠಕ್ಕ", lang: "kn-IN" },
+        { text: "ಡ", hint: "ḍa (ಡಮರು - Damaru - Small drum)", speak: "ಡ ಡಮರು", lang: "kn-IN" },
+        { text: "ಢ", hint: "ḍha (ಢಕ್ಕೆ - Dhakke - Drum)", speak: "ಢ ಢಕ್ಕೆ", lang: "kn-IN" },
+        { text: "ಣ", hint: "ṇa (ಹಣ - Hana - Money)", speak: "ಣ ಹಣ", lang: "kn-IN" },
+        { text: "ತ", hint: "ta (ತಬಲ - Tabala - Tabla)", speak: "ತ ತಬಲ", lang: "kn-IN" },
+        { text: "ಥ", hint: "tha (ರಥ - Ratha - Chariot)", speak: "ಥ ರಥ", lang: "kn-IN" },
+        { text: "ದ", hint: "da (ದಸರಾ - Dasara - Dussehra)", speak: "ದ ದಸರಾ", lang: "kn-IN" },
+        { text: "ಧ", hint: "dha (ಧನ - Dhana - Wealth)", speak: "ಧ ಧನ", lang: "kn-IN" },
+        { text: "ನ", hint: "na (ನವಿಲು - Navilu - Peacock)", speak: "ನ ನವಿಲು", lang: "kn-IN" },
+        { text: "ಪ", hint: "pa (ಪಟ - Pata - Kite)", speak: "ಪ ಪಟ", lang: "kn-IN" },
+        { text: "ಫ", hint: "pha (ಫಲ - Phala - Fruit)", speak: "ಫ ಫಲ", lang: "kn-IN" },
+        { text: "ಬ", hint: "ba (ಬಸ್ಸು - Bassu - Bus)", speak: "ಬ ಬಸ್ಸು", lang: "kn-IN" },
+        { text: "ಭ", hint: "bha (ಭವನ - Bhavana - Building)", speak: "ಭ ಭವನ", lang: "kn-IN" },
+        { text: "ಮ", hint: "ma (ಮನೆ - Mane - House)", speak: "ಮ ಮನೆ", lang: "kn-IN" },
+        { text: "ಯ", hint: "ya (ಯಂತ್ರ - Yantra - Machine)", speak: "ಯ ಯಂತ್ರ", lang: "kn-IN" },
+        { text: "ರ", hint: "ra (ರವಿ - Ravi - Sun)", speak: "ರ ರವಿ", lang: "kn-IN" },
+        { text: "ಲ", hint: "la (ಲಡ್ಡು - Laddu - Sweet)", speak: "ಲ ಲಡ್ಡು", lang: "kn-IN" },
+        { text: "ವ", hint: "va (ವನ - Vana - Forest)", speak: "ವ ವನ", lang: "kn-IN" },
+        { text: "ಶ", hint: "sha (ಶಂಖ - Shankha - Conch)", speak: "ಶ ಶಂಖ", lang: "kn-IN" },
+        { text: "ಷ", hint: "ṣha (ಷಟ್ಕೋನ - Shatkona - Hexagon)", speak: "ಷ ಷಟ್ಕೋನ", lang: "kn-IN" },
+        { text: "ಸ", hint: "sa (ಸರ - Sara - Necklace)", speak: "ಸ ಸರ", lang: "kn-IN" },
+        { text: "ಹ", hint: "ha (ಹಂಸ - Hamsa - Swan)", speak: "ಹ ಹಂಸ", lang: "kn-IN" },
+        { text: "ಳ", hint: "ḷa (ಹಳದಿ - Haladi - Yellow)", speak: "ಳ ಹಳದಿ", lang: "kn-IN" }
+      ],
+      kn_words: [
+        { text: "ಅಮ್ಮ", hint: "Amma (Mother)", speak: "ಅಮ್ಮ", lang: "kn-IN" },
+        { text: "ಅಪ್ಪ", hint: "Appa (Father)", speak: "ಅಪ್ಪ", lang: "kn-IN" },
+        { text: "ಮನೆ", hint: "Mane (House)", speak: "ಮನೆ", lang: "kn-IN" },
+        { text: "ಆನೆ", hint: "Aane (Elephant)", speak: "ಆನೆ", lang: "kn-IN" },
+        { text: "ನಾಯಿ", hint: "Naayi (Dog)", speak: "ನಾಯಿ", lang: "kn-IN" },
+        { text: "ಬೆಕ್ಕು", hint: "Bekku (Cat)", speak: "ಬೆಕ್ಕು", lang: "kn-IN" },
+        { text: "ಮರ", hint: "Mara (Tree)", speak: "ಮರ", lang: "kn-IN" },
+        { text: "ಹೂವು", hint: "Hoovu (Flower)", speak: "ಹೂವು", lang: "kn-IN" },
+        { text: "ನೀರು", hint: "Neeru (Water)", speak: "ನೀರು", lang: "kn-IN" },
+        { text: "ಚಂದ್ರ", hint: "Chandra (Moon)", speak: "ಚಂದ್ರ", lang: "kn-IN" },
+        { text: "ಸೂರ್ಯ", hint: "Surya (Sun)", speak: "ಸೂರ್ಯ", lang: "kn-IN" },
+        { text: "ಶಾಲೆ", hint: "Shaale (School)", speak: "ಶಾಲೆ", lang: "kn-IN" }
+      ],
+      kn_numbers: knNumbersList,
+      en_upper: enUpperList,
+      en_lower: enLowerList,
+      en_words: [
+        { text: "CAT", hint: "Cat", speak: "Cat", lang: "en-US" },
+        { text: "DOG", hint: "Dog", speak: "Dog", lang: "en-US" },
+        { text: "SUN", hint: "Sun", speak: "Sun", lang: "en-US" },
+        { text: "MOON", hint: "Moon", speak: "Moon", lang: "en-US" },
+        { text: "TREE", hint: "Tree", speak: "Tree", lang: "en-US" },
+        { text: "BALL", hint: "Ball", speak: "Ball", lang: "en-US" },
+        { text: "STAR", hint: "Star", speak: "Star", lang: "en-US" },
+        { text: "FISH", hint: "Fish", speak: "Fish", lang: "en-US" },
+        { text: "APPLE", hint: "Apple", speak: "Apple", lang: "en-US" },
+        { text: "HOUSE", hint: "House", speak: "House", lang: "en-US" }
+      ],
+      en_numbers: enNumbersList
+    };
+
+    let currentCat = "kn_vowels";
+    let idx = 0;
+    let drawing = false;
+    let color = "#ffffff";
+    let strokeWidth = 18;
+
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    function applyBrushStyle() {
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = strokeWidth;
+      ctx.strokeStyle = color;
+    }
+
+    function resize() {
+      canvas.width = canvas.offsetWidth;
+      canvas.height = canvas.offsetHeight;
+      applyBrushStyle();
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    /* --- Cross-Platform TTS & Voice Detection --- */
+    let cachedVoices = [];
+    let voicesLoaded = false;
+
+    function refreshVoiceList() {
+      if (!("speechSynthesis" in window)) return [];
+      const list = window.speechSynthesis.getVoices();
+      if (list && list.length > 0) {
+        cachedVoices = list;
+        voicesLoaded = true;
+      }
+      return cachedVoices;
+    }
+
+    if ("speechSynthesis" in window) {
+      refreshVoiceList();
+      window.speechSynthesis.onvoiceschanged = refreshVoiceList;
+    }
+
+    function findMatchingVoice(langCode) {
+      const voices = refreshVoiceList();
+      if (!voices.length) return null;
+      const prefix = langCode.split("-")[0].toLowerCase();
+      return voices.find(function(v) {
+        return v.lang && v.lang.toLowerCase().replace("_", "-").startsWith(prefix);
+      }) || null;
+    }
+
+    function detectPlatform() {
+      const ua = navigator.userAgent || "";
+      if (/android/i.test(ua)) return "android";
+      if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) return "ios";
+      if (/Mac/i.test(navigator.platform || ua)) return "mac";
+      return "windows";
+    }
+
+    let faqLang = "kn";
+    let faqPlatform = detectPlatform();
+
+    const TTS_GUIDES = {
+      android: {
+        label: "Android",
+        kn: {
+          title: "ಕನ್ನಡ ಧ್ವನಿಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ",
+          subtitle: "ಅಕ್ಷರಗಳು ಮತ್ತು ಪದಗಳನ್ನು ಕೇಳಲು ನಿಮ್ಮ ಫೋನ್‌ನಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ:",
+          steps: [
+            "ನಿಮ್ಮ ಫೋನ್‌ನ <strong>Settings (ಸೆಟ್ಟಿಂಗ್‌ಗಳು)</strong> ತೆರೆಯಿರಿ.",
+            "<strong>Accessibility</strong> &gt; <strong>Text-to-speech output</strong> ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.<small>(Samsung ಫೋನ್‌ಗಳಲ್ಲಿ: <strong>General management</strong> &gt; <strong>Text-to-speech output</strong>)</small>",
+            "<em>Preferred engine</em> ಪಕ್ಕದಲ್ಲಿರುವ <strong>ಸೆಟ್ಟಿಂಗ್ಸ್ (⚙️)</strong> ಐಕಾನ್ ಒತ್ತಿರಿ.",
+            "<strong>Install voice data</strong> ಆಯ್ಕೆಮಾಡಿ, <strong>Kannada (India)</strong> ಹುಡುಕಿ ಮತ್ತು <strong>ಡೌನ್‌ಲೋಡ್ (⬇️)</strong> ಒತ್ತಿರಿ."
+          ],
+          note: "ಡೌನ್‌ಲೋಡ್ ಆದ ನಂತರ, ಕೆಳಗಿನ \"ರಿಫ್ರೆಶ್ ಮಾಡಿ\" ಬಟನ್ ಒತ್ತಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+          extraBtn: '<a href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener noreferrer" class="faq-btn-secondary">Google TTS ಆಪ್ ಪರಿಶೀಲಿಸಿ</a>',
+          refreshText: "ರಿಫ್ರೆಶ್ ಮಾಡಿ"
+        },
+        en: {
+          title: "Enable Kannada Voice (Android)",
+          subtitle: "To hear letters and words, download the Kannada voice pack on your phone:",
+          steps: [
+            "Open your phone's <strong>Settings</strong> app.",
+            "Tap <strong>Accessibility</strong> &gt; <strong>Text-to-speech output</strong>.<small>(On Samsung: <strong>General management</strong> &gt; <strong>Text-to-speech output</strong>)</small>",
+            "Tap the <strong>Gear icon (⚙️)</strong> next to <em>Preferred engine</em>.",
+            "Tap <strong>Install voice data</strong>, scroll to <strong>Kannada (India)</strong>, and tap <strong>Download (⬇️)</strong>."
+          ],
+          note: "Once downloaded, tap Refresh below and try Listen again.",
+          extraBtn: '<a href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener noreferrer" class="faq-btn-secondary">Check Google TTS App</a>',
+          refreshText: "Refresh App"
+        }
+      },
+      ios: {
+        label: "iPhone / iPad",
+        kn: {
+          title: "ಕನ್ನಡ ಧ್ವನಿಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ (iPhone)",
+          subtitle: "ಅಕ್ಷರಗಳು ಮತ್ತು ಪದಗಳನ್ನು ಕೇಳಲು ನಿಮ್ಮ iPhone ನಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ:",
+          steps: [
+            "ನಿಮ್ಮ iPhone ನ <strong>Settings</strong> ಆಪ್ ತೆರೆಯಿರಿ.",
+            "<strong>Accessibility</strong> &gt; <strong>Spoken Content</strong> (ಅಥವಾ <strong>Read &amp; Speak</strong>) ಮೇಲೆ ಟ್ಯಾಪ್ ಮಾಡಿ.",
+            "<strong>Voices</strong> &gt; <strong>Kannada</strong> ಆಯ್ಕೆಮಾಡಿ.",
+            "ಕನ್ನಡ ಧ್ವನಿಯ ಪಕ್ಕದಲ್ಲಿರುವ <strong>ಡೌನ್‌ಲೋಡ್ (☁️)</strong> ಐಕಾನ್ ಒತ್ತಿರಿ."
+          ],
+          note: "ಡೌನ್‌ಲೋಡ್ ಪೂರ್ಣಗೊಂಡ ನಂತರ, ಈ ಪುಟವನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ.",
+          extraBtn: "",
+          refreshText: "ರಿಫ್ರೆಶ್ ಮಾಡಿ"
+        },
+        en: {
+          title: "Enable Kannada Voice (iPhone / iPad)",
+          subtitle: "To hear letters and words, download a Kannada voice in your iOS settings:",
+          steps: [
+            "Open your iPhone's <strong>Settings</strong> app.",
+            "Tap <strong>Accessibility</strong> &gt; <strong>Spoken Content</strong> (or <strong>Read &amp; Speak</strong>).",
+            "Tap <strong>Voices</strong> &gt; <strong>Kannada</strong>.",
+            "Tap the <strong>Download (☁️)</strong> icon next to a Kannada voice (e.g., Soumya or Vani)."
+          ],
+          note: "Once downloaded, tap Refresh below and try Listen again.",
+          extraBtn: "",
+          refreshText: "Refresh App"
+        }
+      },
+      windows: {
+        label: "Windows",
+        kn: {
+          title: "ಕನ್ನಡ ಧ್ವನಿಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ (Windows)",
+          subtitle: "ಸುಲಭವಾಗಿ ಕೇಳಲು <strong>Microsoft Edge</strong> ಬ್ರೌಸರ್ ಬಳಸಿ, ಅಥವಾ Chrome ಗಾಗಿ Windows ನಲ್ಲಿ ಕನ್ನಡ ಸೇರಿಸಿ:",
+          steps: [
+            "Windows <strong>Settings</strong> (Win + I) &gt; <strong>Time &amp; language</strong> &gt; <strong>Language &amp; region</strong> ತೆರೆಯಿರಿ.",
+            "<strong>Add a language</strong> ಕ್ಲಿಕ್ ಮಾಡಿ, <strong>Kannada (ಕನ್ನಡ)</strong> ಹುಡುಕಿ <strong>Next</strong> ಒತ್ತಿರಿ.",
+            "<strong>Text-to-speech</strong> ಬಾಕ್ಸ್ ಆಯ್ಕೆಮಾಡಿ ಮತ್ತು <strong>Install</strong> ಕ್ಲಿಕ್ ಮಾಡಿ.",
+            "ಇನ್‌ಸ್ಟಾಲ್ ಆದ ನಂತರ ಬ್ರೌಸರ್ ಮುಚ್ಚಿ ಮತ್ತೆ ತೆರೆಯಿರಿ."
+          ],
+          note: "ಸಲಹೆ: Microsoft Edge ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಯಾವುದೇ ಡೌನ್‌ಲೋಡ್ ಇಲ್ಲದೆ ಕನ್ನಡ ಧ್ವನಿ ನೇರವಾಗಿ ಕೆಲಸ ಮಾಡುತ್ತದೆ.",
+          extraBtn: "",
+          refreshText: "ರಿಫ್ರೆಶ್ ಮಾಡಿ"
+        },
+        en: {
+          title: "Enable Kannada Voice (Windows)",
+          subtitle: "Open this app in <strong>Microsoft Edge</strong> for instant audio, or install Kannada for Chrome:",
+          steps: [
+            "Open Windows <strong>Settings</strong> (Win + I) &gt; <strong>Time &amp; language</strong> &gt; <strong>Language &amp; region</strong>.",
+            "Click <strong>Add a language</strong>, search for <strong>Kannada (ಕನ್ನಡ)</strong>, and click <strong>Next</strong>.",
+            "Check the <strong>Text-to-speech</strong> box and click <strong>Install</strong>.",
+            "Once installed, restart your browser and refresh this page."
+          ],
+          note: "Tip: Microsoft Edge supports natural Kannada voices automatically with zero setup.",
+          extraBtn: "",
+          refreshText: "Refresh App"
+        }
+      },
+      mac: {
+        label: "Mac",
+        kn: {
+          title: "ಕನ್ನಡ ಧ್ವನಿಯನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಿ (Mac)",
+          subtitle: "ಅಕ್ಷರಗಳು ಮತ್ತು ಪದಗಳನ್ನು ಕೇಳಲು ನಿಮ್ಮ Mac ನಲ್ಲಿ ಕನ್ನಡ ಧ್ವನಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ:",
+          steps: [
+            "<strong>System Settings</strong> &gt; <strong>Accessibility</strong> &gt; <strong>Spoken Content</strong> (ಅಥವಾ <strong>Read &amp; Speak</strong>) ತೆರೆಯಿರಿ.",
+            "<em>System Voice</em> ಪಕ್ಕದಲ್ಲಿರುವ <strong>(i)</strong> ಬಟನ್ ಒತ್ತಿರಿ ಅಥವಾ <strong>Manage Voices...</strong> ಆಯ್ಕೆಮಾಡಿ.",
+            "<strong>Kannada</strong> ಹುಡುಕಿ ಮತ್ತು <strong>ಡೌನ್‌ಲೋಡ್ (☁️)</strong> ಐಕಾನ್ ಕ್ಲಿಕ್ ಮಾಡಿ."
+          ],
+          note: "ಡೌನ್‌ಲೋಡ್ ಆದ ನಂತರ, ಈ ಪುಟವನ್ನು ರಿಫ್ರೆಶ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+          extraBtn: "",
+          refreshText: "ರಿಫ್ರೆಶ್ ಮಾಡಿ"
+        },
+        en: {
+          title: "Enable Kannada Voice (Mac)",
+          subtitle: "To hear letters and words, download the Kannada voice in macOS Settings:",
+          steps: [
+            "Open <strong>System Settings</strong> &gt; <strong>Accessibility</strong> &gt; <strong>Spoken Content</strong> (or <strong>Read &amp; Speak</strong>).",
+            "Click the <strong>info (i)</strong> icon next to <em>System Voice</em>, or open the dropdown and choose <strong>Manage Voices...</strong>",
+            "Search for <strong>Kannada</strong> and click the <strong>Download (☁️)</strong> icon."
+          ],
+          note: "Once downloaded, refresh this page and tap Listen again.",
+          extraBtn: "",
+          refreshText: "Refresh App"
+        }
+      }
+    };
+
+    function renderFaqContent() {
+      const guide = TTS_GUIDES[faqPlatform];
+      const copy = guide[faqLang];
+
+      document.getElementById("faq-platform-badge").textContent = guide.label;
+      document.getElementById("faq-switch-label").textContent =
+        faqLang === "kn" ? "ಬೇರೆ ಸಾಧನ:" : "Other device:";
+
+      document.querySelectorAll(".faq-platforms button").forEach(function(btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-os") === faqPlatform);
+      });
+
+      const stepsHtml = copy.steps.map(function(s) { return "<li>" + s + "</li>"; }).join("");
+      document.getElementById("faq-dynamic-body").innerHTML =
+        "<h2>" + copy.title + "</h2>" +
+        "<p>" + copy.subtitle + "</p>" +
+        "<ol>" + stepsHtml + "</ol>" +
+        "<div class=\"faq-note\">" + copy.note + "</div>" +
+        "<div class=\"faq-actions\">" +
+          copy.extraBtn +
+          "<button type=\"button\" onclick=\"location.reload()\" class=\"faq-btn-primary\">" + copy.refreshText + "</button>" +
+        "</div>";
+    }
+
+    function setFaqLang(lang) {
+      faqLang = lang;
+      document.getElementById("btn-lang-kn").classList.toggle("active", lang === "kn");
+      document.getElementById("btn-lang-en").classList.toggle("active", lang === "en");
+      renderFaqContent();
+    }
+
+    function setFaqPlatform(os) {
+      faqPlatform = os;
+      renderFaqContent();
+    }
+
+    function speakCurrent() {
+      if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+        openFaq();
+        return;
+      }
+
+      const item = curriculum[currentCat][idx];
+      const speakButton = document.getElementById("speak-btn");
+      const matchingVoice = findMatchingVoice(item.lang);
+
+      // If voices have finished loading and Kannada is missing, show the setup guide immediately
+      if (item.lang.startsWith("kn") && voicesLoaded && !matchingVoice) {
+        openFaq();
+        return;
+      }
+
+      // Run synchronously inside the user tap so iOS Safari & Android Chrome allow audio
+      window.speechSynthesis.cancel();
+
       const utterance = new SpeechSynthesisUtterance(item.speak);
       utterance.lang = item.lang;
       utterance.rate = 0.85;
-
-      const voices = window.speechSynthesis.getVoices();
-      const languagePrefix = item.lang.split("-")[0].toLowerCase();
-      const matchingVoice = voices.find(function(voice) {
-        return voice.lang && voice.lang.toLowerCase().replace("_", "-").startsWith(languagePrefix);
-      });
       if (matchingVoice) utterance.voice = matchingVoice;
 
       speakButton.classList.add("speaking");
@@ -382,190 +615,188 @@
         speakButton.classList.remove("speaking");
         speakButton.textContent = "🔊 Listen";
       };
+
       utterance.onerror = function(event) {
         speakButton.classList.remove("speaking");
         speakButton.textContent = "🔊 Listen";
         if (event.error !== "canceled" && event.error !== "interrupted") {
           console.warn("Speech playback failed:", event.error);
-          const setupErrors = ["voice-unavailable", "language-unavailable", "synthesis-unavailable", "synthesis-failed"];
-          if (item.lang.startsWith("kn-") && setupErrors.includes(event.error)) openFaq();
-          else alert("Could not play this audio. Please enable or install a voice for " + item.lang + " in your browser settings.");
+          if (item.lang.startsWith("kn")) {
+            openFaq();
+          } else {
+            alert("Could not play audio. Please check your device volume or browser speech settings.");
+          }
         }
       };
 
       window.speechSynthesis.speak(utterance);
     }
 
-    window.setTimeout(startUtterance, 50);
-  }
-
-  function renderItem() {
-    const list = curriculum[currentCat];
-    const item = list[idx];
-    const guide = document.getElementById("guide-text");
-    guide.textContent = item.text;
-
-    const len = item.text.length;
-    if (len === 1) {
-      guide.style.fontSize = "52vmin";
-      strokeWidth = 18;
-    } else if (len === 2) {
-      guide.style.fontSize = "38vmin";
-      strokeWidth = 15;
-    } else if (len === 3) {
-      guide.style.fontSize = "28vmin";
-      strokeWidth = 13;
-    } else {
-      guide.style.fontSize = "20vmin";
-      strokeWidth = 11;
+    function renderItem() {
+      const list = curriculum[currentCat];
+      const item = list[idx];
+      const guide = document.getElementById("guide-text");
+      guide.textContent = item.text;
+      const len = item.text.length;
+      if (len === 1) {
+        guide.style.fontSize = "52vmin";
+        strokeWidth = 18;
+      } else if (len === 2) {
+        guide.style.fontSize = "38vmin";
+        strokeWidth = 15;
+      } else if (len === 3) {
+        guide.style.fontSize = "28vmin";
+        strokeWidth = 13;
+      } else {
+        guide.style.fontSize = "20vmin";
+        strokeWidth = 11;
+      }
+      document.getElementById("meaning-hint").textContent = item.hint;
+      document.getElementById("item-counter").textContent = (idx + 1) + " / " + list.length;
+      clearCanvas();
     }
 
-    document.getElementById("meaning-hint").textContent = item.hint;
-    document.getElementById("item-counter").textContent = (idx + 1) + " / " + list.length;
-    clearCanvas();
-  }
-
-  function changeCategory() {
-    currentCat = document.getElementById("category-select").value;
-    idx = 0;
-    renderItem();
-  }
-
-  function changeItem(step) {
-    const list = curriculum[currentCat];
-    idx = (idx + step + list.length) % list.length;
-    renderItem();
-  }
-
-  function getPos(e) {
-    const rect = canvas.getBoundingClientRect();
-    let clientX = e.clientX;
-    let clientY = e.clientY;
-    if (e.touches && e.touches.length > 0) {
-      clientX = e.touches[0].clientX;
-      clientY = e.touches[0].clientY;
+    function changeCategory() {
+      currentCat = document.getElementById("category-select").value;
+      idx = 0;
+      renderItem();
     }
-    return {
-      x: clientX - rect.left,
-      y: clientY - rect.top
-    };
-  }
 
-  function start(e) {
-    if (e.cancelable) e.preventDefault();
-    drawing = true;
-    applyBrushStyle();
-    const pos = getPos(e);
-    ctx.beginPath();
-    ctx.moveTo(pos.x, pos.y);
-    ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
-    ctx.stroke();
-  }
-
-  function draw(e) {
-    if (!drawing) return;
-    if (e.cancelable) e.preventDefault();
-    const pos = getPos(e);
-    ctx.lineTo(pos.x, pos.y);
-    ctx.stroke();
-  }
-
-  function stop() {
-    drawing = false;
-  }
-
-  canvas.addEventListener("mousedown", start);
-  canvas.addEventListener("mousemove", draw);
-  window.addEventListener("mouseup", stop);
-
-  canvas.addEventListener("touchstart", start, { passive: false });
-  canvas.addEventListener("touchmove", draw, { passive: false });
-  window.addEventListener("touchend", stop);
-
-  window.addEventListener("keydown", function(e) {
-    if (e.key === "ArrowLeft") changeItem(-1);
-    if (e.key === "ArrowRight") changeItem(1);
-    if (e.key === "Escape" || e.key === "Backspace") clearCanvas();
-    if (e.key === " ") {
-      e.preventDefault();
-      speakCurrent();
+    function changeItem(step) {
+      const list = curriculum[currentCat];
+      idx = (idx + step + list.length) % list.length;
+      renderItem();
     }
-  });
 
-  function setColor(c, btn) {
-    color = c;
-    document.querySelectorAll(".color-btn").forEach(function(b) {
-      b.classList.remove("active");
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      let clientX = e.clientX;
+      let clientY = e.clientY;
+      if (e.touches && e.touches.length > 0) {
+        clientX = e.touches[0].clientX;
+        clientY = e.touches[0].clientY;
+      }
+      return {
+        x: clientX - rect.left,
+        y: clientY - rect.top
+      };
+    }
+
+    function start(e) {
+      if (e.cancelable) e.preventDefault();
+      drawing = true;
+      applyBrushStyle();
+      const pos = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+      ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
+      ctx.stroke();
+    }
+
+    function draw(e) {
+      if (!drawing) return;
+      if (e.cancelable) e.preventDefault();
+      const pos = getPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    }
+
+    function stop() {
+      drawing = false;
+    }
+
+    canvas.addEventListener("mousedown", start);
+    canvas.addEventListener("mousemove", draw);
+    window.addEventListener("mouseup", stop);
+    canvas.addEventListener("touchstart", start, { passive: false });
+    canvas.addEventListener("touchmove", draw, { passive: false });
+    window.addEventListener("touchend", stop);
+
+    window.addEventListener("keydown", function(e) {
+      if (e.key === "ArrowLeft") changeItem(-1);
+      if (e.key === "ArrowRight") changeItem(1);
+      if (e.key === "Escape" || e.key === "Backspace") clearCanvas();
+      if (e.key === " ") {
+        e.preventDefault();
+        speakCurrent();
+      }
     });
-    btn.classList.add("active");
-    applyBrushStyle();
-  }
 
-  function clearCanvas() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    applyBrushStyle();
-  }
-
-  function openFaq() {
-    const dialog = document.getElementById("faq-dialog");
-    if (typeof dialog.showModal === "function") {
-      dialog.showModal();
-    } else {
-      dialog.setAttribute("open", "");
+    function setColor(c, btn) {
+      color = c;
+      document.querySelectorAll(".color-btn").forEach(function(b) {
+        b.classList.remove("active");
+      });
+      btn.classList.add("active");
+      applyBrushStyle();
     }
-  }
 
-  function closeFaq() {
-    const dialog = document.getElementById("faq-dialog");
-    if (typeof dialog.close === "function") {
-      dialog.close();
-    } else {
-      dialog.removeAttribute("open");
+    function clearCanvas() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      applyBrushStyle();
     }
-  }
 
-  function openHowToUse() {
-    closeMenu();
-    const dialog = document.getElementById("how-to-dialog");
-    if (typeof dialog.showModal === "function") dialog.showModal();
-    else dialog.setAttribute("open", "");
-  }
+    function openFaq() {
+      renderFaqContent();
+      const dialog = document.getElementById("faq-dialog");
+      if (typeof dialog.showModal === "function") {
+        dialog.showModal();
+      } else {
+        dialog.setAttribute("open", "");
+      }
+    }
 
-  function closeHowToUse() {
-    const dialog = document.getElementById("how-to-dialog");
-    if (typeof dialog.close === "function") dialog.close();
-    else dialog.removeAttribute("open");
-  }
+    function closeFaq() {
+      const dialog = document.getElementById("faq-dialog");
+      if (typeof dialog.close === "function") {
+        dialog.close();
+      } else {
+        dialog.removeAttribute("open");
+      }
+    }
 
-  function toggleMenu() {
-    const menu = document.getElementById("side-menu");
-    const backdrop = document.getElementById("menu-backdrop");
-    const isOpen = menu.classList.contains("open");
-    if (isOpen) {
+    function openHowToUse() {
+      closeMenu();
+      const dialog = document.getElementById("how-to-dialog");
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    }
+
+    function closeHowToUse() {
+      const dialog = document.getElementById("how-to-dialog");
+      if (typeof dialog.close === "function") dialog.close();
+      else dialog.removeAttribute("open");
+    }
+
+    function toggleMenu() {
+      const menu = document.getElementById("side-menu");
+      const backdrop = document.getElementById("menu-backdrop");
+      const isOpen = menu.classList.contains("open");
+      if (isOpen) {
+        menu.classList.remove("open");
+        backdrop.classList.remove("open");
+      } else {
+        menu.classList.add("open");
+        backdrop.classList.add("open");
+        setTimeout(() => {
+          backdrop.style.pointerEvents = "auto";
+        }, 250);
+      }
+    }
+
+    function closeMenu() {
+      const menu = document.getElementById("side-menu");
+      const backdrop = document.getElementById("menu-backdrop");
       menu.classList.remove("open");
       backdrop.classList.remove("open");
-    } else {
-      menu.classList.add("open");
-      backdrop.classList.add("open");
-      setTimeout(() => {
-        backdrop.style.pointerEvents = "auto";
-      }, 250);
+      backdrop.style.pointerEvents = "none";
     }
-  }
 
-  function closeMenu() {
-    const menu = document.getElementById("side-menu");
-    const backdrop = document.getElementById("menu-backdrop");
-    menu.classList.remove("open");
-    backdrop.classList.remove("open");
-    backdrop.style.pointerEvents = "none";
-  }
+    renderItem();
 
-  renderItem();
-
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js");
-  }
-</script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
+    }
+  </script>
 </body>
 </html>

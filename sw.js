@@ -1,4 +1,4 @@
-const CACHE_NAME = "kids-slate-v3";
+const CACHE_NAME = "1.5.6";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
