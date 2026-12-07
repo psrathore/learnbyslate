@@ -40,6 +40,7 @@
     #guide-text {
       color: rgba(255, 255, 255, 0.22); pointer-events: none;
       text-align: center; line-height: 1.2; font-weight: bold;
+      white-space: nowrap; /* single line so auto-fit can measure true width */
     }
     #meaning-hint {
       position: absolute; top: 12px; font-size: 18px; color: #a5d6a7;
@@ -56,6 +57,39 @@
       width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; padding: 0;
     }
     .color-btn.active { transform: scale(1.2); border-color: #4caf50; }
+
+    /* Chalk size selector (S / M / L) */
+    #chalk-sizes { display: flex; align-items: center; gap: 2px; }
+    .size-btn {
+      width: 34px; height: 34px; padding: 0; background: transparent;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 50%; border: 2px solid transparent;
+    }
+    .size-btn i {
+      display: block; border-radius: 50%; background: #cfd8d3; pointer-events: none;
+    }
+    .size-btn[data-size="S"] i { width: 7px;  height: 7px; }
+    .size-btn[data-size="M"] i { width: 13px; height: 13px; }
+    .size-btn[data-size="L"] i { width: 20px; height: 20px; }
+    .size-btn.active { border-color: #4caf50; background: #2c3e35; }
+    .size-btn.active i { background: #fff; }
+
+    /* Rotate-for-wider-words hint */
+    #rotate-hint {
+      position: absolute; left: 50%; bottom: 10px; z-index: 5;
+      transform: translateX(-50%); display: none; align-items: center; gap: 6px;
+      max-width: calc(100% - 24px); padding: 4px 4px 4px 12px;
+      background: rgba(20, 28, 24, 0.82); color: #c8e6c9;
+      border: 1px solid #375445; border-radius: 999px;
+      font-size: 13px; white-space: nowrap;
+    }
+    #rotate-hint.show { display: flex; }
+    #rotate-hint button {
+      width: 26px; height: 26px; padding: 0; flex: 0 0 26px;
+      background: #375445; color: #fff; border-radius: 50%; font-size: 12px;
+    }
+
+    #app-version { margin-top: 14px; font-size: 12px; color: #9caea3; }
 
     /* Native Setup & FAQ Dialog */
     #faq-dialog {
@@ -217,6 +251,10 @@
     <div id="meaning-hint"></div>
     <div id="guide-text">ಅ</div>
     <canvas id="canvas"></canvas>
+    <div id="rotate-hint" role="status">
+      <span>📱↻ Rotate phone for wider words</span>
+      <button type="button" onclick="dismissRotateHint()" aria-label="Dismiss hint">✕</button>
+    </div>
   </div>
 
   <footer>
@@ -226,7 +264,11 @@
       <button class="color-btn" style="background: #ff80ab;" onclick="setColor('#ff80ab', this)"></button>
       <button class="color-btn" style="background: #4fc3f7;" onclick="setColor('#4fc3f7', this)"></button>
     </div>
-    <div style="font-size: 12px; color: #9caea3;">1.5.6</div>
+    <div id="chalk-sizes" role="group" aria-label="Chalk thickness">
+      <button type="button" class="size-btn" data-size="S" onclick="setChalkSize('S')" aria-label="Thin chalk" title="Thin"><i></i></button>
+      <button type="button" class="size-btn active" data-size="M" onclick="setChalkSize('M')" aria-label="Medium chalk" title="Medium"><i></i></button>
+      <button type="button" class="size-btn" data-size="L" onclick="setChalkSize('L')" aria-label="Thick chalk" title="Thick"><i></i></button>
+    </div>
     <button style="background: #e53935; color: white;" onclick="clearCanvas()">Clear</button>
   </footer>
 
@@ -238,6 +280,7 @@
     </div>
     <button class="menu-item" type="button" onclick="openHowToUse()">How To Use</button>
     <button class="menu-item" type="button" onclick="closeMenu(); openFaq();">Listen Setup / FAQ</button>
+    <div id="app-version">Version 1.5.7</div>
   </aside>
 
   <dialog id="how-to-dialog">
@@ -247,7 +290,7 @@
       <li>Use Previous and Next to change the tracing item.</li>
       <li>Trace the letter or word shown on the slate.</li>
       <li>Press Listen to hear the current item.</li>
-      <li>Change pen color using the buttons in the footer.</li>
+      <li>Change pen color and chalk thickness (thin / medium / thick) using the footer.</li>
       <li>Press Clear to erase the current tracing.</li>
     </ol>
     <button type="button" onclick="closeHowToUse()" style="background:#e53935;color:white;">Close</button>
@@ -632,25 +675,112 @@
       window.speechSynthesis.speak(utterance);
     }
 
+    /* --- Auto-fit guide text + proportional chalk --- */
+    const FIT_WIDTH = 0.85;      // fill ~85% of slate width
+    const FIT_HEIGHT = 0.62;     // ...but never taller than 62% of slate height
+    const BRUSH_RATIO = 0.055;   // brush width = 5.5% of rendered font size
+    const SIZE_MULT = { S: 0.7, M: 1, L: 1.45 };
+    let chalkSize = "M";
+    let guideFontPx = 100;
+
+    try {
+      const saved = localStorage.getItem("chalkSize");
+      if (saved && SIZE_MULT[saved]) chalkSize = saved;
+    } catch (e) {}
+
+    function updateBrushWidth() {
+      const raw = guideFontPx * BRUSH_RATIO * SIZE_MULT[chalkSize];
+      strokeWidth = Math.max(4, Math.min(40, raw));
+      applyBrushStyle();
+    }
+
+    function fitGuide() {
+      const slate = document.getElementById("slate-container");
+      const guide = document.getElementById("guide-text");
+      const slateW = slate.clientWidth;
+      const slateH = slate.clientHeight;
+      if (!slateW || !slateH) return;
+
+      const probe = 100;                       // measure at a known size, then scale
+      guide.style.fontSize = probe + "px";
+      guide.style.transform = "none";
+      const box = guide.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+
+      // Kannada conjuncts (e.g. ಮ್ಮ) can overhang their layout box, so measure the
+      // real ink extents with canvas and fit/centre on those instead.
+      let inkW = box.width, shiftEm = 0;
+      try {
+        const cs = getComputedStyle(guide);
+        const mctx = document.createElement("canvas").getContext("2d");
+        mctx.font = cs.fontWeight + " " + probe + "px " + cs.fontFamily;
+        const m = mctx.measureText(guide.textContent);
+        if (m.actualBoundingBoxRight !== undefined) {
+          const inkLeft = -m.actualBoundingBoxLeft;      // ink start relative to origin
+          const inkRight = m.actualBoundingBoxRight;     // ink end relative to origin
+          inkW = Math.max(box.width, inkRight - inkLeft);
+          shiftEm = (m.width / 2 - (inkLeft + inkRight) / 2) / probe;
+        }
+      } catch (e) {}
+
+      const scale = Math.min(
+        (slateW * FIT_WIDTH) / inkW,
+        (slateH * FIT_HEIGHT) / box.height
+      );
+      guideFontPx = Math.max(24, Math.round(probe * scale));
+      guide.style.fontSize = guideFontPx + "px";
+      guide.style.transform = "translateX(" + (shiftEm * guideFontPx).toFixed(1) + "px)";
+      updateBrushWidth();
+    }
+
+    function setChalkSize(size) {
+      if (!SIZE_MULT[size]) return;
+      chalkSize = size;
+      try { localStorage.setItem("chalkSize", size); } catch (e) {}
+      document.querySelectorAll(".size-btn").forEach(function(b) {
+        b.classList.toggle("active", b.dataset.size === size);
+      });
+      updateBrushWidth();
+    }
+
+    /* --- Rotate hint for word categories (portrait phones only) --- */
+    let rotateHintDismissed = false;
+    try { rotateHintDismissed = localStorage.getItem("rotateHintDismissed") === "1"; } catch (e) {}
+
+    function updateRotateHint() {
+      const hint = document.getElementById("rotate-hint");
+      const isWords = currentCat === "kn_words" || currentCat === "en_words";
+      const isPortraitPhone = window.matchMedia("(orientation: portrait)").matches && window.innerWidth < 600;
+      hint.classList.toggle("show", isWords && isPortraitPhone && !rotateHintDismissed);
+    }
+
+    function dismissRotateHint() {
+      rotateHintDismissed = true;
+      try { localStorage.setItem("rotateHintDismissed", "1"); } catch (e) {}
+      updateRotateHint();
+    }
+
+    let lastSlateW = 0, lastSlateH = 0;
+    function onViewportChange() {
+      const slate = document.getElementById("slate-container");
+      if (slate.clientWidth !== lastSlateW || slate.clientHeight !== lastSlateH) {
+        lastSlateW = slate.clientWidth;
+        lastSlateH = slate.clientHeight;
+        fitGuide();
+      }
+      updateRotateHint();
+    }
+    window.addEventListener("resize", onViewportChange);
+    window.addEventListener("orientationchange", function() { setTimeout(onViewportChange, 200); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitGuide);
+
     function renderItem() {
       const list = curriculum[currentCat];
       const item = list[idx];
       const guide = document.getElementById("guide-text");
       guide.textContent = item.text;
-      const len = item.text.length;
-      if (len === 1) {
-        guide.style.fontSize = "52vmin";
-        strokeWidth = 18;
-      } else if (len === 2) {
-        guide.style.fontSize = "38vmin";
-        strokeWidth = 15;
-      } else if (len === 3) {
-        guide.style.fontSize = "28vmin";
-        strokeWidth = 13;
-      } else {
-        guide.style.fontSize = "20vmin";
-        strokeWidth = 11;
-      }
+      fitGuide();
+      updateRotateHint();
       document.getElementById("meaning-hint").textContent = item.hint;
       document.getElementById("item-counter").textContent = (idx + 1) + " / " + list.length;
       clearCanvas();
@@ -792,6 +922,7 @@
       backdrop.style.pointerEvents = "none";
     }
 
+    setChalkSize(chalkSize);
     renderItem();
 
     if ("serviceWorker" in navigator) {
