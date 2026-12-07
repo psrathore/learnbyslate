@@ -52,6 +52,26 @@
       width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; padding: 0;
     }
     .color-btn.active { transform: scale(1.2); border-color: #4caf50; }
+    #listen-controls { display: flex; align-items: center; gap: 6px; }
+    #listen-help-btn {
+      width: 34px; height: 34px; padding: 0; border-radius: 50%;
+      background: #54635b; color: white; font-size: 18px;
+    }
+    #faq-dialog {
+      max-width: 420px; width: calc(100% - 32px); border: none; border-radius: 12px;
+      padding: 18px; background: #26352d; color: white;
+    }
+    #faq-dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+    #faq-dialog h2 { margin: 0 0 12px; font-size: 20px; }
+    #faq-dialog h3 { margin: 0 0 6px; color: #a5d6a7; font-size: 16px; }
+    #faq-dialog p { margin: 0 0 14px; line-height: 1.45; font-size: 14px; }
+    #faq-dialog ol { margin: 0 0 14px; padding-left: 20px; line-height: 1.45; font-size: 14px; }
+    #faq-close { float: right; background: #e53935; color: white; }
+    #faq-dialog .faq-links { display: grid; gap: 8px; margin: 12px 0; }
+    #faq-dialog .faq-links a {
+      display: block; padding: 10px 12px; border-radius: 8px;
+      background: #375445; color: #fff; text-decoration: none;
+    }
   </style>
 </head>
 <body>
@@ -67,7 +87,10 @@
       <option value="en_lower">English a - z (Lowercase)</option>
       <option value="en_words">English Words</option>
     </select>
-    <button id="speak-btn" onclick="speakCurrent()">🔊 Listen</button>
+    <div id="listen-controls">
+      <button id="speak-btn" onclick="speakCurrent()">🔊 Listen</button>
+      <button id="listen-help-btn" type="button" onclick="openFaq()" aria-label="Listen help" title="Listen help">?</button>
+    </div>
   </div>
   <div class="top-row">
     <button onclick="changeItem(-1)">◀ Prev</button>
@@ -75,6 +98,24 @@
     <button onclick="changeItem(1)">Next ▶</button>
   </div>
 </header>
+
+<dialog id="faq-dialog">
+  <button id="faq-close" type="button" onclick="closeFaq()">Close</button>
+  <h2>Listen FAQ</h2>
+  <h3>Cannot hear Kannada pronunciation</h3>
+  <p>The browser may not have a Kannada voice installed. Install or enable a Kannada language/speech voice and then press Listen again.</p>
+  <ol>
+    <li>Choose your device below and install Kannada language or speech support.</li>
+    <li>Restart the browser or app after installation.</li>
+    <li>Select Kannada as a preferred language if prompted.</li>
+  </ol>
+  <div class="faq-links">
+    <a href="https://support.microsoft.com/windows/manage-the-input-and-display-language-settings-in-windows-12a10cb4-8bc1-1a2e-fb2d-12d77a0b8f1c" target="_blank" rel="noopener noreferrer">Windows — add Kannada language</a>
+    <a href="https://support.apple.com/guide/mac-help/write-in-another-language-on-mac-mh26684/mac" target="_blank" rel="noopener noreferrer">Mac — add an input language</a>
+    <a href="https://support.google.com/android/answer/14170487" target="_blank" rel="noopener noreferrer">Android — change language and voice settings</a>
+    <a href="https://support.apple.com/guide/iphone/change-the-language-and-region-iphe4b9fbc3a/ios" target="_blank" rel="noopener noreferrer">iPhone — change language and region</a>
+  </div>
+</dialog>
 
 <div id="slate-container">
   <div id="meaning-hint"></div>
@@ -89,7 +130,7 @@
     <button class="color-btn" style="background: #ff80ab;" onclick="setColor('#ff80ab', this)"></button>
     <button class="color-btn" style="background: #4fc3f7;" onclick="setColor('#4fc3f7', this)"></button>
   </div>
-  <div style="font-size: 12px; color: #9caea3;">v1.3</div>
+  <div style="font-size: 12px; color: #9caea3;">v1.4</div>
   <button style="background: #e53935; color: white;" onclick="clearCanvas()">Clear</button>
 </footer>
 
@@ -383,6 +424,36 @@
   function clearCanvas() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     applyBrushStyle();
+  }
+
+  function openFaq() {
+    const dialog = document.getElementById("faq-dialog");
+    if (typeof dialog.showModal === "function") {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+  }
+
+  function closeFaq() {
+    const dialog = document.getElementById("faq-dialog");
+    if (typeof dialog.close === "function") {
+      dialog.close();
+    } else {
+      dialog.removeAttribute("open");
+    }
+  }
+
+  function toggleFAQ() {
+    const dialog = document.getElementById("faq-dialog");
+    if (dialog.style.display === "none" || dialog.style.display === "") {
+      dialog.style.display = "block";
+      setTimeout(() => {
+        dialog.scrollIntoView({ behavior: "smooth" });
+      }, 50);
+    } else {
+      dialog.style.display = "none";
+    }
   }
 
   renderItem();
