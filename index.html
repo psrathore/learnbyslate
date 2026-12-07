@@ -28,6 +28,7 @@
     select { background: #2c3e35; color: white; flex: 1; text-align: center; }
     #speak-btn { background: #2e7d32; color: white; display: flex; align-items: center; gap: 5px; }
     #speak-btn:active { transform: scale(0.95); }
+    #speak-btn.speaking { background: #1565c0; }
     #slate-container {
       position: relative; flex: 1; display: flex; flex-direction: column;
       justify-content: center; align-items: center; padding: 16px;
@@ -232,13 +233,48 @@
   resize();
 
   function speakCurrent() {
-    if (!("speechSynthesis" in window)) return;
+    if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
+      alert("Listen is not supported in this browser.");
+      return;
+    }
+
     window.speechSynthesis.cancel();
+
     const item = curriculum[currentCat][idx];
-    const utterance = new SpeechSynthesisUtterance(item.speak);
-    utterance.lang = item.lang;
-    utterance.rate = 0.85;
-    window.speechSynthesis.speak(utterance);
+    const speakButton = document.getElementById("speak-btn");
+
+    function startUtterance() {
+      const utterance = new SpeechSynthesisUtterance(item.speak);
+      utterance.lang = item.lang;
+      utterance.rate = 0.85;
+
+      const voices = window.speechSynthesis.getVoices();
+      const languagePrefix = item.lang.split("-")[0].toLowerCase();
+      const matchingVoice = voices.find(function(voice) {
+        return voice.lang && voice.lang.toLowerCase().replace("_", "-").startsWith(languagePrefix);
+      });
+      if (matchingVoice) utterance.voice = matchingVoice;
+
+      speakButton.classList.add("speaking");
+      speakButton.textContent = "🔊 Playing";
+
+      utterance.onend = function() {
+        speakButton.classList.remove("speaking");
+        speakButton.textContent = "🔊 Listen";
+      };
+      utterance.onerror = function(event) {
+        speakButton.classList.remove("speaking");
+        speakButton.textContent = "🔊 Listen";
+        if (event.error !== "canceled" && event.error !== "interrupted") {
+          console.warn("Speech playback failed:", event.error);
+          alert("Could not play this audio. Please enable or install a voice for " + item.lang + " in your browser settings.");
+        }
+      };
+
+      window.speechSynthesis.speak(utterance);
+    }
+
+    window.setTimeout(startUtterance, 50);
   }
 
   function renderItem() {
