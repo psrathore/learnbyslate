@@ -1,8 +1,16 @@
 
 /* Kids Tracing Slate PWA service worker */
 
-const CACHE_NAME = "1.6.6";
-const ASSETS = ["./", "./index.html", "./manifest.json"];
+const CACHE_NAME = "1.7.0";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./fonts/Lohit-Kannada.ttf",
+  "./fonts/Navilu.ttf",
+  "./fonts/Gari.ttf",
+  "./data/lohit-strokes.json"
+];
 
 self.addEventListener("install", (event) => {
   // Do not activate immediately. Let the user choose when to refresh.

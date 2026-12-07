@@ -189,21 +189,49 @@
     #howto-content ol { margin:0 0 4px; }
     .howto-tip { background:#141c18; border-left:3px solid #ffeb3b; color:#fff9c4; padding:9px 12px; border-radius:6px; font-size:13px; margin-top:12px; }
 
-    /* Kannada SVG stroke demonstration layer; pointer events pass through to chalk canvas */
-    #stroke-guide-layer { position:absolute; inset:0; z-index:4; display:block; width:100%; height:100%; pointer-events:none; overflow:visible; }
-    #stroke-guide-layer[hidden] { display:none !important; }
-    /* Keep the alphabet visible; the SVG guide is an optional overlay, not a replacement. */
-    #guide-text.stroke-guided { visibility:visible; }
+    /* Kannada fonts (bundled, unmodified OFL fonts; aliased family names avoid clashing with installed copies) */
+    @font-face { font-family: "KTS Lohit Kannada"; src: url("fonts/Lohit-Kannada.ttf") format("truetype"); font-display: block; }
+    @font-face { font-family: "KTS Navilu"; src: url("fonts/Navilu.ttf") format("truetype"); font-display: block; }
+    @font-face { font-family: "KTS Gari"; src: url("fonts/Gari.ttf") format("truetype"); font-display: block; }
+    #guide-text.svg-mode { display: none; }
+    /* Stroke-guide layers. Both SVGs share one viewBox so the letter, demo and hints always align.
+       #glyph-layer sits BELOW the chalk canvas; #stroke-guide-layer sits ABOVE it. Neither takes touches. */
+    #glyph-layer, #stroke-guide-layer {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; overflow: visible;
+    }
+    #glyph-layer { z-index: 0; }
+    #stroke-guide-layer { z-index: 4; }
+    #glyph-layer[hidden], #stroke-guide-layer[hidden] { display: none !important; }
+    .glyph-fill { fill: rgba(255, 255, 255, 0.22); }
+    .demo-stroke { fill: none; stroke: #ffffff; stroke-linecap: round; stroke-linejoin: round; transition: opacity .5s; }
+    .demo-stroke.fade { opacity: 0; }
+    .pen-dot { fill: #ffeb3b; stroke: #5d4037; stroke-width: 6; }
+    .hint-path { fill: none; stroke: #a5d6a7; stroke-width: 8; stroke-dasharray: 4 26; stroke-linecap: round; opacity: .9; }
+    .hint-chevron { fill: none; stroke: #64b5f6; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+    .hint-start { fill: #2e7d32; stroke: #d8f5dc; stroke-width: 6; }
+    .hint-num { fill: #fff; font: bold 40px sans-serif; text-anchor: middle; dominant-baseline: central; }
     #stroke-controls { position:absolute; z-index:6; left:50%; bottom:14px; transform:translateX(-50%); display:none; gap:8px; }
     #stroke-controls.show { display:flex; }
     #stroke-controls button { background:#2c3e35; color:#fff; border:1px solid #52715f; padding:8px 12px; font-size:13px; box-shadow:0 2px 8px rgba(0,0,0,.25); }
     #stroke-controls button.primary { background:#2e7d32; border-color:#4caf50; }
-    .stroke-path { fill:none; stroke:#d5ded8; stroke-width:24; stroke-linecap:round; stroke-linejoin:round; opacity:.2; }
-    .stroke-path.animated { opacity:1; stroke:#fff; filter:drop-shadow(0 0 3px rgba(255,255,255,.35)); }
-    .stroke-start { fill:#2e7d32; stroke:#d8f5dc; stroke-width:5; }
-    .stroke-number { fill:#fff; font: bold 28px sans-serif; text-anchor:middle; dominant-baseline:central; }
-    .stroke-arrow { fill:#64b5f6; stroke:#d8ecff; stroke-width:3; }
-    .stroke-guide-caption { fill:#a5d6a7; font: bold 24px sans-serif; }
+    #stroke-controls button:disabled { opacity: .5; }
+    #lohit-pill {
+      position:absolute; z-index:6; left:50%; bottom:14px; transform:translateX(-50%);
+      display:none; background:rgba(20,28,24,.85); color:#c8e6c9; border:1px solid #375445;
+      border-radius:999px; padding:7px 14px; font-size:13px; white-space:nowrap;
+    }
+    #lohit-pill.show { display:block; }
+    /* Font picker in side menu */
+    .menu-section-title { margin: 18px 0 6px; font-size: 13px; color: #a5d6a7; font-weight: bold; }
+    .font-option {
+      display: flex; justify-content: space-between; align-items: center; width: 100%;
+      margin: 6px 0; padding: 10px 12px; background: #26352d; color: #fff;
+      border: 2px solid transparent; text-align: left;
+    }
+    .font-option.active { border-color: #4caf50; background: #2c3e35; }
+    .font-option .sample { font-size: 24px; font-weight: normal; }
+    .font-option small { display: block; font-weight: normal; color: #a5d6a7; font-size: 11px; margin-top: 2px; }
 
     /* PWA update prompt */
     #pwa-update-banner {
@@ -297,13 +325,15 @@
   <div id="slate-container">
     <div id="meaning-hint"></div>
     <div id="guide-text">ಅ</div>
+    <svg id="glyph-layer" aria-hidden="true" hidden></svg>
     <canvas id="canvas"></canvas>
-    <svg id="stroke-guide-layer" viewBox="300 70 500 560" preserveAspectRatio="xMidYMid meet" aria-hidden="true" hidden></svg>
+    <svg id="stroke-guide-layer" aria-hidden="true" hidden></svg>
     <div id="stroke-controls" aria-label="Stroke demonstration controls">
-      <button id="stroke-show" class="primary" type="button" onclick="startStrokeDemo()">✍️ Show</button>
-      <button id="stroke-pause" type="button" onclick="toggleStrokePause()" disabled>Pause</button>
-      <button id="stroke-replay" type="button" onclick="replayStrokeDemo()">Replay</button>
+      <button id="stroke-show" class="primary" type="button" onclick="demoStart()">✍️ Show</button>
+      <button id="stroke-pause" type="button" onclick="demoTogglePause()" disabled>Pause</button>
+      <button id="stroke-replay" type="button" onclick="demoStart()">Replay</button>
     </div>
+    <button id="lohit-pill" type="button" onclick="setFont('lohit')">✍️ Stroke guide available in Lohit – tap to switch</button>
     <div id="rotate-hint" role="status">
       <span>📱↻ Rotate phone for wider words</span>
       <button type="button" onclick="dismissRotateHint()" aria-label="Dismiss hint">✕</button>
@@ -333,7 +363,9 @@
     </div>
     <button class="menu-item" type="button" onclick="openHowToUse()">How To Use</button>
     <button class="menu-item" type="button" onclick="closeMenu(); openFaq();">Listen Setup / FAQ</button>
-    <div id="app-version">Version 1.6.6</div>
+    <div class="menu-section-title">ಅಕ್ಷರ ಶೈಲಿ / Kannada font</div>
+    <div id="font-options"></div>
+    <div id="app-version">Version 1.7.0</div>
   </aside>
 
   <dialog id="how-to-dialog">
@@ -692,7 +724,7 @@
           "ಕೆಳಭಾಗದಲ್ಲಿ ಪೆನ್ನಿನ ಬಣ್ಣ ಮತ್ತು ದಪ್ಪವನ್ನು (ತೆಳು / ಮಧ್ಯಮ / ದಪ್ಪ) ಆಯ್ಕೆಮಾಡಿ.",
           "ಬರೆದದ್ದನ್ನು ಅಳಿಸಲು Clear ಒತ್ತಿರಿ."
         ],
-        tip: "ಸಲಹೆ: ಕನ್ನಡ ಸ್ವರಗಳಾದ ಅ ಮತ್ತು ಆ ಗೆ ✍️ Show ಒತ್ತಿ ಬರೆಯುವ ಕ್ರಮದ ಮಾರ್ಗದರ್ಶನವನ್ನು ವೀಕ್ಷಿಸಿ."
+        tip: "ಸಲಹೆ: Lohit Kannada ಅಕ್ಷರ ಶೈಲಿಯಲ್ಲಿ ಅ ಮತ್ತು ಆ ಗೆ ✍️ Show ಒತ್ತಿ ಬರೆಯುವ ಕ್ರಮ ನೋಡಿ. ಹಸಿರು ಚುಕ್ಕೆಯಿಂದ ಪ್ರಾರಂಭಿಸಿ ಬಾಣದ ದಿಕ್ಕಿನಲ್ಲಿ ಬರೆಯಿರಿ. ಮೆನುವಿನಲ್ಲಿ ಅಕ್ಷರ ಶೈಲಿ ಬದಲಾಯಿಸಬಹುದು."
       },
       en: {
         title: "How To Use",
@@ -705,7 +737,7 @@
           "Choose the pen colour and chalk thickness (thin / medium / thick) in the footer.",
           "Press Clear to erase the current tracing."
         ],
-        tip: "Tip: For the Kannada vowels ಅ and ಆ, press ✍️ Show to view the stroke-guide demonstration."
+        tip: "Tip: With the Lohit Kannada font, press ✍️ Show on ಅ and ಆ to watch how the letter is written, then trace from the green dot in the direction of the arrows. Change the Kannada font from the menu."
       }
     };
 
@@ -726,159 +758,311 @@
       renderHowToContent();
     }
 
-    /* --- Hybrid SVG stroke guide: first two Kannada vowels only ---
-       These are initial teaching-path drafts. Validate stroke order and direction
-       with a Kannada handwriting reference before extending to more characters. */
-    const strokeGuides = {
-      "ಅ": [
-        { d: "M520 150 C455 145 390 190 365 270 C335 365 385 475 485 505 C565 530 640 475 650 395 C660 315 595 260 525 270 C465 280 445 345 480 390 C510 430 570 430 595 390", start: [520,150], arrow: [595,390] }
-      ],
-      "ಆ": [
-        { d: "M485 155 C420 155 365 205 350 285 C330 380 385 485 480 510 C565 535 640 475 645 395 C650 320 590 270 525 275 C465 280 440 345 475 390 C510 435 570 430 595 390", start: [485,155], arrow: [595,390] },
-        { d: "M690 205 C750 250 770 330 755 405 C745 455 720 490 690 510", start: [690,205], arrow: [690,510] }
-      ]
+    /* =====================================================================
+       Kannada fonts + stroke guide (v1.7.0)
+       - Lohit Kannada: letter drawn from the font's real outline (SVG) when
+         stroke data exists -> demo + guided tracing hints over the letter.
+       - Navilu / Gari: letter drawn as text, free tracing, no stroke info.
+       - Any Lohit letter without stroke data falls back to free tracing.
+       ===================================================================== */
+    const FONTS = {
+      lohit:  { label: "Lohit Kannada", family: '"KTS Lohit Kannada"', strokes: true,  note: { kn: "ಬರೆಯುವ ಕ್ರಮದ ಮಾರ್ಗದರ್ಶನ ಸಹಿತ", en: "With stroke guide" } },
+      navilu: { label: "Navilu",        family: '"KTS Navilu"',        strokes: false, note: { kn: "ಮುಕ್ತ ಬರವಣಿಗೆ ಮಾತ್ರ", en: "Free tracing only" } },
+      gari:   { label: "Gari",          family: '"KTS Gari"',          strokes: false, note: { kn: "ಮುಕ್ತ ಬರವಣಿಗೆ ಮಾತ್ರ", en: "Free tracing only" } }
     };
-    // Stroke playback uses the Web Animations API instead of a manually driven
-    // requestAnimationFrame loop. Each SVG path is animated in sequence.
-    let strokeAnimations = [];
-    let strokePaths = [];
-    let strokePathIndex = 0;
-    let strokePaused = false;
-    let strokeRunning = false;
-    let strokeRunToken = 0;
+    let fontKey = "lohit";
+    try {
+      const savedFont = localStorage.getItem("kannadaFont");
+      if (savedFont && FONTS[savedFont]) fontKey = savedFont;
+    } catch (e) {}
 
-    function stopStrokeDemo() {
-      strokeRunToken++;
-      strokeAnimations.forEach(function(animation) {
-        try { animation.cancel(); } catch (e) {}
+    function isKannadaCat() { return currentCat.indexOf("kn_") === 0; }
+
+    // Kannada fonts are used only for Kannada categories (they have no Latin letters).
+    // Weight is normal: synthetic bold would distort the shapes the strokes are drawn on.
+    function applyGuideFont(guide) {
+      if (isKannadaCat()) {
+        guide.style.fontFamily = FONTS[fontKey].family + ", sans-serif";
+        guide.style.fontWeight = "normal";
+        guide.style.fontSynthesis = "none";
+      } else {
+        guide.style.fontFamily = "sans-serif";
+        guide.style.fontWeight = "bold";
+        guide.style.fontSynthesis = "";
+      }
+    }
+
+    function ensureFontThenFit(item) {
+      if (!isKannadaCat() || !document.fonts || !document.fonts.load) return;
+      document.fonts.load('100px ' + FONTS[fontKey].family, item.text).then(layoutCurrent).catch(function() {});
+    }
+
+    function renderFontOptions() {
+      const host = document.getElementById("font-options");
+      if (!host) return;
+      host.innerHTML = Object.keys(FONTS).map(function(key) {
+        const f = FONTS[key];
+        return '<button type="button" class="font-option' + (key === fontKey ? ' active' : '') + '" onclick="setFont(\'' + key + '\')">' +
+          '<span>' + f.label + '<small>' + f.note.kn + ' · ' + f.note.en + '</small></span>' +
+          '<span class="sample" style="font-family:' + f.family.replace(/"/g, "'") + ', sans-serif">ಅಆ</span>' +
+        '</button>';
+      }).join("");
+    }
+
+    function setFont(key) {
+      if (!FONTS[key]) return;
+      fontKey = key;
+      try { localStorage.setItem("kannadaFont", key); } catch (e) {}
+      renderFontOptions();
+      renderItem();
+    }
+
+    /* --- Stroke data (data/lohit-strokes.json, cached by the service worker) --- */
+    let strokeData = null;
+    function loadStrokeData() {
+      fetch("data/lohit-strokes.json")
+        .then(function(r) { return r.ok ? r.json() : null; })
+        .then(function(d) { if (d && d.glyphs) { strokeData = d; renderItem(); } })
+        .catch(function(e) { console.warn("Stroke data unavailable; free tracing only.", e); });
+    }
+
+    function strokeGlyphFor(item) {
+      if (!strokeData || !item || !isKannadaCat()) return null;
+      return strokeData.glyphs[item.text] || null;
+    }
+
+    /* --- State --- */
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    let activeGlyph = null;     // stroke record for the letter on screen (Lohit mode only)
+    let svgScale = 1;           // screen px per font unit
+    let demoPaths = [];         // [{el, len}]
+    let penDot = null;
+    let hintStroke = 0;         // index of the stroke the child should trace next
+    let userStrokeLen = 0;
+    let lastPos = null;
+
+    function svgEl(tag, attrs) {
+      const el = document.createElementNS(SVG_NS, tag);
+      Object.keys(attrs || {}).forEach(function(k) { el.setAttribute(k, attrs[k]); });
+      return el;
+    }
+
+    function renderStrokeGuide(item) {
+      demoStop();
+      const glyphLayer = document.getElementById("glyph-layer");
+      const guideLayer = document.getElementById("stroke-guide-layer");
+      const guide = document.getElementById("guide-text");
+      const controls = document.getElementById("stroke-controls");
+      const pill = document.getElementById("lohit-pill");
+      glyphLayer.innerHTML = "";
+      guideLayer.innerHTML = "";
+      demoPaths = [];
+      penDot = null;
+
+      const data = strokeGlyphFor(item);
+      activeGlyph = (FONTS[fontKey].strokes && data) ? data : null;
+
+      // Navilu/Gari on a letter that has Lohit strokes: offer the switch.
+      pill.classList.toggle("show", !!data && !activeGlyph);
+      controls.classList.toggle("show", !!activeGlyph);
+      guide.classList.toggle("svg-mode", !!activeGlyph);
+      // SVG elements have no .hidden property, so toggle the attribute directly.
+      glyphLayer.toggleAttribute("hidden", !activeGlyph);
+      guideLayer.toggleAttribute("hidden", !activeGlyph);
+      if (!activeGlyph) return;
+
+      // Faint letter from the real Lohit outline (below the chalk canvas).
+      glyphLayer.appendChild(svgEl("path", { "class": "glyph-fill", d: activeGlyph.outline }));
+
+      // Demo strokes are wide centre lines clipped to the outline, so they fill the letter exactly.
+      const defs = svgEl("defs");
+      const clip = svgEl("clipPath", { id: "glyph-clip" });
+      clip.appendChild(svgEl("path", { d: activeGlyph.outline }));
+      defs.appendChild(clip);
+      guideLayer.appendChild(defs);
+
+      const demoGroup = svgEl("g", { "clip-path": "url(#glyph-clip)", id: "demo-group" });
+      activeGlyph.strokes.forEach(function(s) {
+        const p = svgEl("path", { "class": "demo-stroke", d: s.d, "stroke-width": strokeData.strokeWidth || 112 });
+        demoGroup.appendChild(p);
+        demoPaths.push({ el: p, len: 0 });
       });
-      strokeAnimations = [];
-      strokeRunning = false;
-      strokePaused = false;
-      strokePathIndex = 0;
+      guideLayer.appendChild(demoGroup);
+      guideLayer.appendChild(svgEl("g", { id: "hint-group" }));
+      penDot = svgEl("circle", { "class": "pen-dot", r: 26, cx: -999, cy: -999 });
+      guideLayer.appendChild(penDot);
+
+      demoPaths.forEach(function(dp) {
+        dp.len = dp.el.getTotalLength();
+        dp.el.style.strokeDasharray = dp.len + " " + dp.len;
+        dp.el.style.strokeDashoffset = String(dp.len);
+      });
+      setDemoButtons(false);
+
+      // Auto-play the demo the first time a child opens this letter; otherwise go straight to hints.
+      if (!demoSeen(item.text)) {
+        markDemoSeen(item.text);
+        setTimeout(function() { if (activeGlyph === data) demoStart(); }, 450);
+      } else {
+        resetHints();
+      }
+    }
+
+    /* Fit the glyph's ink box into the slate (same ratios as text mode) and share one viewBox. */
+    function layoutSvg() {
+      if (!activeGlyph) return;
+      const slate = document.getElementById("slate-container");
+      const W = slate.clientWidth, H = slate.clientHeight;
+      if (!W || !H) return;
+      const b = activeGlyph.bbox;
+      const bw = b[2] - b[0], bh = b[3] - b[1];
+      svgScale = Math.min((W * FIT_WIDTH) / bw, (H * FIT_HEIGHT) / bh);
+      const vw = W / svgScale, vh = H / svgScale;
+      const cx = (b[0] + b[2]) / 2, cy = (b[1] + b[3]) / 2;
+      const vb = (cx - vw / 2).toFixed(1) + " " + (cy - vh / 2).toFixed(1) + " " + vw.toFixed(1) + " " + vh.toFixed(1);
+      ["glyph-layer", "stroke-guide-layer"].forEach(function(id) {
+        const el = document.getElementById(id);
+        el.setAttribute("viewBox", vb);
+        el.setAttribute("preserveAspectRatio", "xMidYMid meet");
+      });
+      guideFontPx = svgScale * (strokeData.unitsPerEm || 1024);   // keeps chalk width proportional
+      updateBrushWidth();
+    }
+
+    function layoutCurrent() {
+      if (activeGlyph) layoutSvg(); else fitGuide();
+    }
+
+    /* --- Guided tracing hints: start dot + dotted path + arrows for the current stroke only --- */
+    function resetHints() {
+      hintStroke = 0;
+      renderHints();
+    }
+
+    function renderHints() {
+      const g = document.getElementById("hint-group");
+      if (!g || !activeGlyph) return;
+      g.innerHTML = "";
+      if (demo.running || hintStroke >= activeGlyph.strokes.length) return;   // done -> free trace
+      const s = activeGlyph.strokes[hintStroke];
+      const path = svgEl("path", { "class": "hint-path", d: s.d });
+      g.appendChild(path);
+      const len = path.getTotalLength();
+      for (let l = 140; l < len - 60; l += 170) {
+        const p = path.getPointAtLength(l);
+        const q = path.getPointAtLength(Math.min(len, l + 6));
+        const a = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI;
+        g.appendChild(svgEl("path", {
+          "class": "hint-chevron", d: "M-16 -16 L4 0 L-16 16",
+          transform: "translate(" + p.x.toFixed(1) + " " + p.y.toFixed(1) + ") rotate(" + a.toFixed(1) + ")"
+        }));
+      }
+      g.appendChild(svgEl("circle", { "class": "hint-start", cx: s.start[0], cy: s.start[1], r: 34 }));
+      const num = svgEl("text", { "class": "hint-num", x: s.start[0], y: s.start[1] });
+      num.textContent = String(hintStroke + 1);
+      g.appendChild(num);
+    }
+
+    // A child's stroke counts once it covers ~35% of the current guide stroke's length on screen.
+    function onUserStrokeEnd(lenPx) {
+      if (!activeGlyph || demo.running || hintStroke >= activeGlyph.strokes.length) return;
+      const target = demoPaths[hintStroke] ? demoPaths[hintStroke].len * svgScale : 0;
+      if (target && lenPx >= target * 0.35) {
+        hintStroke++;
+        renderHints();
+      }
+    }
+
+    /* --- Demo player (single requestAnimationFrame loop; supports pause/resume) --- */
+    const demo = { running: false, paused: false, k: 0, elapsed: 0, last: 0, raf: 0, token: 0 };
+    const DEMO_MS_PER_UNIT = 2.6;   // ~6 s for a full ಅ
+    const DEMO_GAP_MS = 350;        // pause between strokes
+
+    function setDemoButtons(running) {
       const show = document.getElementById("stroke-show");
       const pause = document.getElementById("stroke-pause");
-      if (show) show.disabled = false;
-      if (pause) { pause.disabled = true; pause.textContent = "Pause"; }
+      if (show) show.disabled = running;
+      if (pause) { pause.disabled = !running; pause.textContent = "Pause"; }
     }
 
-    function clearStrokeAnimations() {
-      stopStrokeDemo();
-      const layer = document.getElementById("stroke-guide-layer");
-      if (layer) layer.innerHTML = "";
-      strokePaths = [];
+    function demoStop() {
+      demo.token++;
+      if (demo.raf) cancelAnimationFrame(demo.raf);
+      demo.raf = 0;
+      demo.running = false;
+      demo.paused = false;
+      setDemoButtons(false);
     }
 
-    function renderStrokeGuide(character) {
-      clearStrokeAnimations();
-      const layer = document.getElementById("stroke-guide-layer");
-      const controls = document.getElementById("stroke-controls");
-      const guide = document.getElementById("guide-text");
-      const paths = strokeGuides[character];
-      const supported = currentCat === "kn_vowels" && !!paths;
-      layer.hidden = !supported;
-      controls.classList.toggle("show", supported);
-      guide.classList.toggle("stroke-guided", supported);
-      if (!supported) return;
-
-      const pathMarkup = paths.map(function(stroke, i) {
-        const n = i + 1;
-        return '<path class="stroke-path" id="stroke-path-' + n + '" d="' + stroke.d + '" />' +
-          '<circle class="stroke-start" cx="' + stroke.start[0] + '" cy="' + stroke.start[1] + '" r="25" />' +
-          '<text class="stroke-number" x="' + stroke.start[0] + '" y="' + stroke.start[1] + '">' + n + '</text>';
-      }).join("");
-      layer.innerHTML = '<g>' + pathMarkup + '</g>';
-      strokePaths = Array.from(layer.querySelectorAll(".stroke-path"));
-      strokePaths.forEach(function(path) {
-        const length = path.getTotalLength();
-        path.style.strokeDasharray = length + " " + length;
-        path.style.strokeDashoffset = String(length);
+    function demoStart() {
+      if (!activeGlyph || !demoPaths.length) return;
+      demoStop();
+      const g = document.getElementById("hint-group");
+      if (g) g.innerHTML = "";
+      demoPaths.forEach(function(dp) {
+        dp.el.classList.remove("fade");
+        dp.el.style.strokeDashoffset = String(dp.len);
       });
-      document.getElementById("stroke-show").disabled = false;
-      document.getElementById("stroke-pause").disabled = true;
-      document.getElementById("stroke-pause").textContent = "Pause";
-    }
-
-    function finishStrokeDemo(token) {
-      if (token !== strokeRunToken) return;
-      strokeRunning = false;
-      strokePaused = false;
-      document.getElementById("stroke-show").disabled = false;
-      document.getElementById("stroke-pause").disabled = true;
-      document.getElementById("stroke-pause").textContent = "Pause";
-    }
-
-    function playStrokeAt(index, token) {
-      if (token !== strokeRunToken || !strokeRunning || strokePaused) return;
-      if (index >= strokePaths.length) {
-        finishStrokeDemo(token);
-        return;
-      }
-      strokePathIndex = index;
-      const path = strokePaths[index];
-      const length = path.getTotalLength();
-      const duration = Math.max(1600, length * 3.2);
-      path.classList.add("animated");
-      const animation = path.animate(
-        [ { strokeDashoffset: length }, { strokeDashoffset: 0 } ],
-        { duration: duration, easing: "linear", fill: "forwards" }
-      );
-      strokeAnimations[index] = animation;
-      animation.onfinish = function() {
-        if (token !== strokeRunToken) return;
-        path.style.strokeDashoffset = "0";
-        playStrokeAt(index + 1, token);
-      };
-    }
-
-    function startStrokeDemo() {
-      const item = curriculum[currentCat] && curriculum[currentCat][idx];
-      const character = item && item.text;
-      if (currentCat !== "kn_vowels" || !strokeGuides[character]) return;
-
-      stopStrokeDemo();
-      // Rebuild the guide every time so Show and Replay always start cleanly.
-      renderStrokeGuide(character);
-      strokePaths = Array.from(document.getElementById("stroke-guide-layer").querySelectorAll(".stroke-path"));
-      if (!strokePaths.length || typeof strokePaths[0].animate !== "function") {
-        document.getElementById("stroke-show").textContent = "Animation unavailable";
-        return;
-      }
-
-      strokePaths.forEach(function(path) {
-        const length = path.getTotalLength();
-        path.classList.add("animated");
-        path.style.strokeDasharray = length + " " + length;
-        path.style.strokeDashoffset = String(length);
+      demo.running = true;
+      demo.k = 0;
+      demo.elapsed = -200;
+      demo.last = performance.now();
+      const token = demo.token;
+      setDemoButtons(true);
+      demo.raf = requestAnimationFrame(function step(now) {
+        if (token !== demo.token) return;
+        const dt = now - demo.last;
+        demo.last = now;
+        if (!demo.paused) demo.elapsed += dt;
+        const dp = demoPaths[demo.k];
+        const dur = Math.max(1600, dp.len * DEMO_MS_PER_UNIT);
+        const t = Math.max(0, Math.min(1, demo.elapsed / dur));
+        dp.el.style.strokeDashoffset = String(dp.len * (1 - t));
+        const pt = dp.el.getPointAtLength(dp.len * t);
+        penDot.setAttribute("cx", pt.x);
+        penDot.setAttribute("cy", pt.y);
+        if (t >= 1) {
+          demo.k++;
+          demo.elapsed = -DEMO_GAP_MS;
+          if (demo.k >= demoPaths.length) { demoFinish(token); return; }
+        }
+        demo.raf = requestAnimationFrame(step);
       });
-      const token = ++strokeRunToken;
-      strokePathIndex = 0;
-      strokePaused = false;
-      strokeRunning = true;
-      document.getElementById("stroke-show").disabled = true;
-      document.getElementById("stroke-pause").disabled = false;
-      document.getElementById("stroke-pause").textContent = "Pause";
-      playStrokeAt(0, token);
     }
 
-    function toggleStrokePause() {
-      if (!strokeRunning) return;
-      const pauseButton = document.getElementById("stroke-pause");
-      const currentAnimation = strokeAnimations[strokePathIndex];
-      if (!currentAnimation) return;
-      if (!strokePaused) {
-        currentAnimation.pause();
-        strokePaused = true;
-        pauseButton.textContent = "Resume";
-      } else {
-        strokePaused = false;
-        currentAnimation.play();
-        pauseButton.textContent = "Pause";
-      }
+    function demoFinish(token) {
+      demo.running = false;
+      demo.raf = 0;
+      setDemoButtons(false);
+      setTimeout(function() {
+        if (token !== demo.token || demo.running) return;
+        penDot.setAttribute("cx", -999);
+        demoPaths.forEach(function(dp) { dp.el.classList.add("fade"); });
+        setTimeout(function() {
+          if (token !== demo.token || demo.running) return;
+          demoPaths.forEach(function(dp) {
+            dp.el.style.strokeDashoffset = String(dp.len);
+            dp.el.classList.remove("fade");
+          });
+          resetHints();   // demo done -> guided tracing
+        }, 550);
+      }, 700);
     }
 
-    function replayStrokeDemo() {
-      startStrokeDemo();
+    function demoTogglePause() {
+      if (!demo.running) return;
+      demo.paused = !demo.paused;
+      document.getElementById("stroke-pause").textContent = demo.paused ? "Resume" : "Pause";
+    }
+
+    function demoSeen(ch) {
+      try { return (JSON.parse(localStorage.getItem("strokeDemoSeen") || "[]")).indexOf(ch) >= 0; } catch (e) { return false; }
+    }
+    function markDemoSeen(ch) {
+      try {
+        const seen = JSON.parse(localStorage.getItem("strokeDemoSeen") || "[]");
+        if (seen.indexOf(ch) < 0) { seen.push(ch); localStorage.setItem("strokeDemoSeen", JSON.stringify(seen)); }
+      } catch (e) {}
     }
 
     function speakCurrent() {
@@ -951,6 +1135,8 @@
     function fitGuide() {
       const slate = document.getElementById("slate-container");
       const guide = document.getElementById("guide-text");
+      applyGuideFont(guide);
+      if (guide.classList.contains("svg-mode")) return;
       const slateW = slate.clientWidth;
       const slateH = slate.clientHeight;
       if (!slateW || !slateH) return;
@@ -1020,21 +1206,22 @@
       if (slate.clientWidth !== lastSlateW || slate.clientHeight !== lastSlateH) {
         lastSlateW = slate.clientWidth;
         lastSlateH = slate.clientHeight;
-        fitGuide();
+        layoutCurrent();
       }
       updateRotateHint();
     }
     window.addEventListener("resize", onViewportChange);
     window.addEventListener("orientationchange", function() { setTimeout(onViewportChange, 200); });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitGuide);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layoutCurrent);
 
     function renderItem() {
       const list = curriculum[currentCat];
       const item = list[idx];
       const guide = document.getElementById("guide-text");
       guide.textContent = item.text;
-      fitGuide();
-      renderStrokeGuide(item.text);
+      renderStrokeGuide(item);   // decides SVG mode (Lohit + stroke data) vs text mode
+      layoutCurrent();
+      ensureFontThenFit(item);
       updateRotateHint();
       document.getElementById("meaning-hint").textContent = item.hint;
       document.getElementById("item-counter").textContent = (idx + 1) + " / " + list.length;
@@ -1072,6 +1259,8 @@
       drawing = true;
       applyBrushStyle();
       const pos = getPos(e);
+      userStrokeLen = 0;
+      lastPos = pos;
       ctx.beginPath();
       ctx.moveTo(pos.x, pos.y);
       ctx.lineTo(pos.x + 0.1, pos.y + 0.1);
@@ -1082,12 +1271,17 @@
       if (!drawing) return;
       if (e.cancelable) e.preventDefault();
       const pos = getPos(e);
+      if (lastPos) userStrokeLen += Math.hypot(pos.x - lastPos.x, pos.y - lastPos.y);
+      lastPos = pos;
       ctx.lineTo(pos.x, pos.y);
       ctx.stroke();
     }
 
     function stop() {
+      if (!drawing) return;
       drawing = false;
+      lastPos = null;
+      onUserStrokeEnd(userStrokeLen);
     }
 
     canvas.addEventListener("mousedown", start);
@@ -1119,6 +1313,7 @@
     function clearCanvas() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       applyBrushStyle();
+      resetHints();   // Clear restarts guided tracing from stroke 1
     }
 
     function openFaq() {
@@ -1179,7 +1374,9 @@
     }
 
     setChalkSize(chalkSize);
+    renderFontOptions();
     renderItem();
+    loadStrokeData();
 
     // PWA update flow: keep the current app running until the user chooses Refresh now.
     if ("serviceWorker" in navigator) {

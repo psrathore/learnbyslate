@@ -1,0 +1,13 @@
+Bundled fonts (unmodified original TTF files, SIL Open Font License 1.1)
+=======================================================================
+Lohit-Kannada.ttf - Lohit Kannada, Lohit Fonts Project (Red Hat / Fedora). OFL-1.1.
+                    https://github.com/lohit-fonts/lohit-kannada-fonts
+Navilu.ttf        - Navilu. Copyright (c) 2011-2012 Aravinda VK; (C) 2005-2010 IISc Bangalore.
+                    Reserved Font Name "Navilu". OFL-1.1.  https://github.com/aravindavk/Navilu
+Gari.ttf          - Gari. Copyright 2026 The Open Kannada Authors. OFL-1.1.
+                    https://github.com/openkannada/gari-font
+
+The full licence text is embedded in each font's name table and at https://openfontlicense.org
+The fonts are shipped unmodified (not renamed, subset or converted) so reserved names are respected.
+data/lohit-strokes.json contains glyph outlines extracted from Lohit Kannada plus hand-authored
+stroke centre lines; it is distributed under the same OFL-1.1 terms.
