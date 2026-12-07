@@ -1,7 +1,7 @@
 
 /* Kids Tracing Slate PWA service worker */
 
-const CACHE_NAME = "1.7.0";
+const CACHE_NAME = "1.7.1";
 const ASSETS = [
   "./",
   "./index.html",
