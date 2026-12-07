@@ -205,6 +205,23 @@
     .stroke-arrow { fill:#64b5f6; stroke:#d8ecff; stroke-width:3; }
     .stroke-guide-caption { fill:#a5d6a7; font: bold 24px sans-serif; }
 
+    /* PWA update prompt */
+    #pwa-update-banner {
+      position: fixed; z-index: 1000; top: max(10px, env(safe-area-inset-top));
+      left: 12px; right: 12px; max-width: 520px; margin: 0 auto;
+      display: none; align-items: center; gap: 12px;
+      padding: 12px 14px; border: 1px solid #4caf50; border-radius: 12px;
+      background: #26352d; color: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.45);
+      font-size: 14px;
+    }
+    #pwa-update-banner.show { display: flex; }
+    #pwa-update-banner .update-copy { flex: 1; line-height: 1.35; }
+    #pwa-update-banner button {
+      flex: 0 0 auto; padding: 9px 12px; background: #2e7d32;
+      color: #fff; font-size: 13px; white-space: nowrap;
+    }
+    #pwa-update-dismiss { background: #54635b !important; padding: 8px 10px !important; }
+
     @media (max-width: 600px) {
       header { padding: 8px 10px; }
       .top-row { width: 100%; min-width: 0; gap: 6px; }
@@ -229,6 +246,12 @@
   </style>
 </head>
 <body>
+  <div id="pwa-update-banner" role="status" aria-live="polite">
+    <div class="update-copy"><strong>Update available</strong><br />A newer version of Kids Tracing Slate is ready.</div>
+    <button id="pwa-update-now" type="button">Refresh now</button>
+    <button id="pwa-update-dismiss" type="button" aria-label="Dismiss update">✕</button>
+  </div>
+
   <header>
     <div class="top-row">
       <button id="hamburger-btn" type="button" onclick="toggleMenu()" aria-label="Open menu" title="Menu">☰</button>
@@ -310,7 +333,7 @@
     </div>
     <button class="menu-item" type="button" onclick="openHowToUse()">How To Use</button>
     <button class="menu-item" type="button" onclick="closeMenu(); openFaq();">Listen Setup / FAQ</button>
-    <div id="app-version">Version 1.6.4</div>
+    <div id="app-version">Version 1.6.6</div>
   </aside>
 
   <dialog id="how-to-dialog">
@@ -1158,8 +1181,82 @@
     setChalkSize(chalkSize);
     renderItem();
 
+    // PWA update flow: keep the current app running until the user chooses Refresh now.
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js");
+      (function setupPwaUpdates() {
+        let swRegistration = null;
+        let isReloadingForUpdate = false;
+        let userAcceptedUpdate = false;
+        const banner = document.getElementById("pwa-update-banner");
+        const updateButton = document.getElementById("pwa-update-now");
+        const dismissButton = document.getElementById("pwa-update-dismiss");
+
+        function showPwaUpdate() {
+          if (banner) banner.classList.add("show");
+        }
+
+        function watchRegistration(registration) {
+          swRegistration = registration;
+          if (registration.waiting && navigator.serviceWorker.controller) {
+            showPwaUpdate();
+          }
+          registration.addEventListener("updatefound", function() {
+            const installingWorker = registration.installing;
+            if (!installingWorker) return;
+            installingWorker.addEventListener("statechange", function() {
+              if (installingWorker.state === "installed" && navigator.serviceWorker.controller) {
+                showPwaUpdate();
+              }
+            });
+          });
+        }
+
+        navigator.serviceWorker.addEventListener("controllerchange", function() {
+          // Initial service-worker installation should not force a page reload.
+          if (!userAcceptedUpdate || isReloadingForUpdate) return;
+          isReloadingForUpdate = true;
+          window.location.reload();
+        });
+
+        if (updateButton) {
+          updateButton.addEventListener("click", function() {
+            const waitingWorker = swRegistration && swRegistration.waiting;
+            if (!waitingWorker) {
+              if (swRegistration) swRegistration.update().catch(function() {});
+              return;
+            }
+            userAcceptedUpdate = true;
+            updateButton.disabled = true;
+            updateButton.textContent = "Updating…";
+            waitingWorker.postMessage({ type: "SKIP_WAITING" });
+          });
+        }
+        if (dismissButton) {
+          dismissButton.addEventListener("click", function() {
+            if (banner) banner.classList.remove("show");
+          });
+        }
+
+        navigator.serviceWorker.register("sw.js", { updateViaCache: "none" })
+          .then(function(registration) {
+            watchRegistration(registration);
+            // Ask the browser to check the deployed worker when the app opens.
+            return registration.update().catch(function() {});
+          })
+          .catch(function(error) {
+            console.warn("Service worker registration failed:", error);
+          });
+
+        // Recheck when the user returns to the app (useful for installed mobile PWAs).
+        document.addEventListener("visibilitychange", function() {
+          if (document.visibilityState === "visible" && swRegistration) {
+            swRegistration.update().catch(function() {});
+          }
+        });
+        window.addEventListener("focus", function() {
+          if (swRegistration) swRegistration.update().catch(function() {});
+        });
+      })();
     }
   </script>
 </body>
