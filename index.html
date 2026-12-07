@@ -72,12 +72,43 @@
       display: block; padding: 10px 12px; border-radius: 8px;
       background: #375445; color: #fff; text-decoration: none;
     }
+    #hamburger-btn {
+      width: 40px; height: 40px; flex: 0 0 40px; padding: 0;
+      background: #2c3e35; color: white; font-size: 22px;
+    }
+    #menu-backdrop {
+      position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, 0.45);
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    #menu-backdrop.open { opacity: 1; pointer-events: auto; }
+    #side-menu {
+      position: fixed; top: 0; left: 0; bottom: 0; z-index: 50;
+      width: min(280px, 82vw); padding: 14px;
+      background: #141c18; box-shadow: 4px 0 18px rgba(0, 0, 0, 0.35);
+      transform: translateX(-100%); transition: transform 0.25s ease;
+    }
+    #side-menu.open { transform: translateX(0); }
+    #menu-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    #menu-header h2 { margin: 0; font-size: 18px; }
+    #menu-close { width: 36px; height: 36px; padding: 0; background: #54635b; color: white; }
+    .menu-item {
+      display: block; width: 100%; margin: 8px 0; padding: 12px;
+      text-align: left; background: #26352d; color: white;
+    }
+    #how-to-dialog {
+      max-width: 440px; width: calc(100% - 32px); border: none; border-radius: 12px;
+      padding: 18px; background: #26352d; color: white;
+    }
+    #how-to-dialog::backdrop { background: rgba(0, 0, 0, 0.65); }
+    #how-to-dialog h2 { margin: 0 0 12px; }
+    #how-to-dialog ol { margin: 0 0 16px; padding-left: 20px; line-height: 1.55; }
   </style>
 </head>
 <body>
 
 <header>
   <div class="top-row">
+    <button id="hamburger-btn" type="button" onclick="toggleMenu()" aria-label="Open menu" title="Menu">☰</button>
     <select id="category-select" onchange="changeCategory()">
       <option value="kn_vowels">ಕನ್ನಡ ಸ್ವರಗಳು (Kannada Vowels)</option>
       <option value="kn_consonants">ಕನ್ನಡ ವ್ಯಂಜನಗಳು (Kannada Consonants)</option>
@@ -110,7 +141,7 @@
     <li>Select Kannada as a preferred language if prompted.</li>
   </ol>
   <div class="faq-links">
-    <a href="https://support.microsoft.com/windows/manage-the-input-and-display-language-settings-in-windows-12a10cb4-8bc1-1a2e-fb2d-12d77a0b8f1c" target="_blank" rel="noopener noreferrer">Windows — add Kannada language</a>
+    <a href="https://support.microsoft.com/en-us/windows/hardware/input-devices/manage-the-language-and-keyboard-input-layout-settings-in-windows" target="_blank" rel="noopener noreferrer">Windows — add Kannada language</a>
     <a href="https://support.apple.com/guide/mac-help/write-in-another-language-on-mac-mh26684/mac" target="_blank" rel="noopener noreferrer">Mac — add an input language</a>
     <a href="https://support.google.com/android/answer/14170487" target="_blank" rel="noopener noreferrer">Android — change language and voice settings</a>
     <a href="https://support.apple.com/guide/iphone/change-the-language-and-region-iphe4b9fbc3a/ios" target="_blank" rel="noopener noreferrer">iPhone — change language and region</a>
@@ -130,9 +161,32 @@
     <button class="color-btn" style="background: #ff80ab;" onclick="setColor('#ff80ab', this)"></button>
     <button class="color-btn" style="background: #4fc3f7;" onclick="setColor('#4fc3f7', this)"></button>
   </div>
-  <div style="font-size: 12px; color: #9caea3;">v1.4</div>
+  <div style="font-size: 12px; color: #9caea3;">v1.5</div>
   <button style="background: #e53935; color: white;" onclick="clearCanvas()">Clear</button>
 </footer>
+
+<div id="menu-backdrop" onclick="closeMenu()"></div>
+<aside id="side-menu" aria-label="Main menu">
+  <div id="menu-header">
+    <h2>Menu</h2>
+    <button id="menu-close" type="button" onclick="closeMenu()" aria-label="Close menu">✕</button>
+  </div>
+  <button class="menu-item" type="button" onclick="openHowToUse()">How To Use</button>
+  <button class="menu-item" type="button" onclick="closeMenu(); openFaq();">Listen FAQ</button>
+</aside>
+
+<dialog id="how-to-dialog">
+  <h2>How To Use</h2>
+  <ol>
+    <li>Choose a category from the dropdown.</li>
+    <li>Use Previous and Next to change the tracing item.</li>
+    <li>Trace the letter or word shown on the slate.</li>
+    <li>Press Listen to hear the current item.</li>
+    <li>Change pen color using the buttons in the footer.</li>
+    <li>Press Clear to erase the current tracing.</li>
+  </ol>
+  <button type="button" onclick="closeHowToUse()" style="background:#e53935;color:white;">Close</button>
+</dialog>
 
 <script>
   const knDigits = ['೦', '೧', '೨', '೩', '೪', '೫', '೬', '೭', '೮', '೯'];
@@ -294,7 +348,12 @@
       const matchingVoice = voices.find(function(voice) {
         return voice.lang && voice.lang.toLowerCase().replace("_", "-").startsWith(languagePrefix);
       });
-      if (matchingVoice) utterance.voice = matchingVoice;
+      if (matchingVoice) {
+        utterance.voice = matchingVoice;
+      } else if (item.lang.startsWith("kn-")) {
+        openFaq();
+        return;
+      }
 
       speakButton.classList.add("speaking");
       speakButton.textContent = "🔊 Playing";
@@ -304,12 +363,12 @@
         speakButton.textContent = "🔊 Listen";
       };
       utterance.onerror = function(event) {
-        alert("Could not play this audio. Please enable or install a voice for " + item.lang + " in your browser settings.");
         speakButton.classList.remove("speaking");
         speakButton.textContent = "🔊 Listen";
         if (event.error !== "canceled" && event.error !== "interrupted") {
           console.warn("Speech playback failed:", event.error);
-          alert("Could not play this audio. Please enable or install a voice for " + item.lang + " in your browser settings.");
+          if (item.lang.startsWith("kn-")) openFaq();
+          else alert("Could not play this audio. Please enable or install a voice for " + item.lang + " in your browser settings.");
         }
       };
 
@@ -444,16 +503,41 @@
     }
   }
 
-  function toggleFAQ() {
-    const dialog = document.getElementById("faq-dialog");
-    if (dialog.style.display === "none" || dialog.style.display === "") {
-      dialog.style.display = "block";
-      setTimeout(() => {
-        dialog.scrollIntoView({ behavior: "smooth" });
-      }, 50);
+  function openHowToUse() {
+    closeMenu();
+    const dialog = document.getElementById("how-to-dialog");
+    if (typeof dialog.showModal === "function") dialog.showModal();
+    else dialog.setAttribute("open", "");
+  }
+
+  function closeHowToUse() {
+    const dialog = document.getElementById("how-to-dialog");
+    if (typeof dialog.close === "function") dialog.close();
+    else dialog.removeAttribute("open");
+  }
+
+  function toggleMenu() {
+    const menu = document.getElementById("side-menu");
+    const backdrop = document.getElementById("menu-backdrop");
+    const isOpen = menu.classList.contains("open");
+    if (isOpen) {
+      menu.classList.remove("open");
+      backdrop.classList.remove("open");
     } else {
-      dialog.style.display = "none";
+      menu.classList.add("open");
+      backdrop.classList.add("open");
+      setTimeout(() => {
+        backdrop.style.pointerEvents = "auto";
+      }, 250);
     }
+  }
+
+  function closeMenu() {
+    const menu = document.getElementById("side-menu");
+    const backdrop = document.getElementById("menu-backdrop");
+    menu.classList.remove("open");
+    backdrop.classList.remove("open");
+    backdrop.style.pointerEvents = "none";
   }
 
   renderItem();
