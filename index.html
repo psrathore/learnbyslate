@@ -348,12 +348,7 @@
       const matchingVoice = voices.find(function(voice) {
         return voice.lang && voice.lang.toLowerCase().replace("_", "-").startsWith(languagePrefix);
       });
-      if (matchingVoice) {
-        utterance.voice = matchingVoice;
-      } else if (item.lang.startsWith("kn-")) {
-        openFaq();
-        return;
-      }
+      if (matchingVoice) utterance.voice = matchingVoice;
 
       speakButton.classList.add("speaking");
       speakButton.textContent = "🔊 Playing";
@@ -367,7 +362,8 @@
         speakButton.textContent = "🔊 Listen";
         if (event.error !== "canceled" && event.error !== "interrupted") {
           console.warn("Speech playback failed:", event.error);
-          if (item.lang.startsWith("kn-")) openFaq();
+          const setupErrors = ["voice-unavailable", "language-unavailable", "synthesis-unavailable", "synthesis-failed"];
+          if (item.lang.startsWith("kn-") && setupErrors.includes(event.error)) openFaq();
           else alert("Could not play this audio. Please enable or install a voice for " + item.lang + " in your browser settings.");
         }
       };
