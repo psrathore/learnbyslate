@@ -1,4 +1,4 @@
-const CACHE_NAME = "1.6.2";
+const CACHE_NAME = "1.6.4";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (e) => {

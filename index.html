@@ -47,7 +47,7 @@
       pointer-events: none; text-align: center;
     }
     canvas {
-      position: absolute; top: 0; left: 0; width: 100%; height: 100%; touch-action: none;
+      position: absolute; z-index: 1; top: 0; left: 0; width: 100%; height: 100%; touch-action: none;
     }
     footer {
       display: flex; justify-content: space-between; align-items: center;
@@ -190,8 +190,8 @@
     .howto-tip { background:#141c18; border-left:3px solid #ffeb3b; color:#fff9c4; padding:9px 12px; border-radius:6px; font-size:13px; margin-top:12px; }
 
     /* Kannada SVG stroke demonstration layer; pointer events pass through to chalk canvas */
-    #stroke-guide-layer { position:absolute; inset:0; z-index:2; width:100%; height:100%; pointer-events:none; overflow:visible; }
-    #stroke-guide-layer[hidden] { display:none; }
+    #stroke-guide-layer { position:absolute; inset:0; z-index:4; display:block; width:100%; height:100%; pointer-events:none; overflow:visible; }
+    #stroke-guide-layer[hidden] { display:none !important; }
     /* Keep the alphabet visible; the SVG guide is an optional overlay, not a replacement. */
     #guide-text.stroke-guided { visibility:visible; }
     #stroke-controls { position:absolute; z-index:6; left:50%; bottom:14px; transform:translateX(-50%); display:none; gap:8px; }
@@ -310,7 +310,7 @@
     </div>
     <button class="menu-item" type="button" onclick="openHowToUse()">How To Use</button>
     <button class="menu-item" type="button" onclick="closeMenu(); openFaq();">Listen Setup / FAQ</button>
-    <div id="app-version">Version 1.6.2</div>
+    <div id="app-version">Version 1.6.4</div>
   </aside>
 
   <dialog id="how-to-dialog">
@@ -715,25 +715,24 @@
         { d: "M690 205 C750 250 770 330 755 405 C745 455 720 490 690 510", start: [690,205], arrow: [690,510] }
       ]
     };
-    let strokeRaf = null;
-    let strokeRunToken = 0;
+    // Stroke playback uses the Web Animations API instead of a manually driven
+    // requestAnimationFrame loop. Each SVG path is animated in sequence.
+    let strokeAnimations = [];
     let strokePaths = [];
     let strokePathIndex = 0;
-    let strokePathStartedAt = 0;
-    let strokeElapsedBeforePause = 0;
-    let strokePathDuration = 0;
     let strokePaused = false;
     let strokeRunning = false;
+    let strokeRunToken = 0;
 
     function stopStrokeDemo() {
       strokeRunToken++;
-      if (strokeRaf !== null) cancelAnimationFrame(strokeRaf);
-      strokeRaf = null;
+      strokeAnimations.forEach(function(animation) {
+        try { animation.cancel(); } catch (e) {}
+      });
+      strokeAnimations = [];
       strokeRunning = false;
       strokePaused = false;
-      strokePaths = [];
       strokePathIndex = 0;
-      strokeElapsedBeforePause = 0;
       const show = document.getElementById("stroke-show");
       const pause = document.getElementById("stroke-pause");
       if (show) show.disabled = false;
@@ -743,7 +742,8 @@
     function clearStrokeAnimations() {
       stopStrokeDemo();
       const layer = document.getElementById("stroke-guide-layer");
-      layer.innerHTML = "";
+      if (layer) layer.innerHTML = "";
+      strokePaths = [];
     }
 
     function renderStrokeGuide(character) {
@@ -760,13 +760,13 @@
 
       const pathMarkup = paths.map(function(stroke, i) {
         const n = i + 1;
-        return '<path class="stroke-path" id="stroke-path-' + n + '" d="' + stroke.d + '" marker-end="url(#stroke-arrowhead)" />' +
+        return '<path class="stroke-path" id="stroke-path-' + n + '" d="' + stroke.d + '" />' +
           '<circle class="stroke-start" cx="' + stroke.start[0] + '" cy="' + stroke.start[1] + '" r="25" />' +
           '<text class="stroke-number" x="' + stroke.start[0] + '" y="' + stroke.start[1] + '">' + n + '</text>';
       }).join("");
-      layer.innerHTML = '<defs><marker id="stroke-arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto" markerUnits="strokeWidth"><path class="stroke-arrow" d="M0,0 L0,6 L7,3 z" /></marker></defs>' +
-        '<g>' + pathMarkup + '</g>';
-      layer.querySelectorAll(".stroke-path").forEach(function(path) {
+      layer.innerHTML = '<g>' + pathMarkup + '</g>';
+      strokePaths = Array.from(layer.querySelectorAll(".stroke-path"));
+      strokePaths.forEach(function(path) {
         const length = path.getTotalLength();
         path.style.strokeDasharray = length + " " + length;
         path.style.strokeDashoffset = String(length);
@@ -776,81 +776,87 @@
       document.getElementById("stroke-pause").textContent = "Pause";
     }
 
-    function animateStrokeFrame(timestamp, token) {
+    function finishStrokeDemo(token) {
+      if (token !== strokeRunToken) return;
+      strokeRunning = false;
+      strokePaused = false;
+      document.getElementById("stroke-show").disabled = false;
+      document.getElementById("stroke-pause").disabled = true;
+      document.getElementById("stroke-pause").textContent = "Pause";
+    }
+
+    function playStrokeAt(index, token) {
       if (token !== strokeRunToken || !strokeRunning || strokePaused) return;
-      const path = strokePaths[strokePathIndex];
-      if (!path) {
-        strokeRunning = false;
-        document.getElementById("stroke-show").disabled = false;
-        document.getElementById("stroke-pause").disabled = true;
-        document.getElementById("stroke-pause").textContent = "Pause";
+      if (index >= strokePaths.length) {
+        finishStrokeDemo(token);
         return;
       }
-      if (!strokePathStartedAt) strokePathStartedAt = timestamp - strokeElapsedBeforePause;
-      const elapsed = timestamp - strokePathStartedAt;
-      const progress = Math.min(1, elapsed / strokePathDuration);
+      strokePathIndex = index;
+      const path = strokePaths[index];
       const length = path.getTotalLength();
-      path.style.strokeDashoffset = String(length * (1 - progress));
-      if (progress >= 1) {
+      const duration = Math.max(1600, length * 3.2);
+      path.classList.add("animated");
+      const animation = path.animate(
+        [ { strokeDashoffset: length }, { strokeDashoffset: 0 } ],
+        { duration: duration, easing: "linear", fill: "forwards" }
+      );
+      strokeAnimations[index] = animation;
+      animation.onfinish = function() {
+        if (token !== strokeRunToken) return;
         path.style.strokeDashoffset = "0";
-        strokePathIndex++;
-        strokePathStartedAt = 0;
-        strokeElapsedBeforePause = 0;
-        if (strokePathIndex >= strokePaths.length) {
-          animateStrokeFrame(timestamp, token);
-          return;
-        }
-        const next = strokePaths[strokePathIndex];
-        strokePathDuration = Math.max(1400, next.getTotalLength() * 3.0);
-      }
-      strokeRaf = requestAnimationFrame(function(nextTimestamp) { animateStrokeFrame(nextTimestamp, token); });
+        playStrokeAt(index + 1, token);
+      };
     }
 
     function startStrokeDemo() {
-      const character = curriculum[currentCat][idx].text;
-      if (!strokeGuides[character] || currentCat !== "kn_vowels") return;
+      const item = curriculum[currentCat] && curriculum[currentCat][idx];
+      const character = item && item.text;
+      if (currentCat !== "kn_vowels" || !strokeGuides[character]) return;
+
+      stopStrokeDemo();
+      // Rebuild the guide every time so Show and Replay always start cleanly.
       renderStrokeGuide(character);
       strokePaths = Array.from(document.getElementById("stroke-guide-layer").querySelectorAll(".stroke-path"));
-      if (!strokePaths.length) return;
+      if (!strokePaths.length || typeof strokePaths[0].animate !== "function") {
+        document.getElementById("stroke-show").textContent = "Animation unavailable";
+        return;
+      }
+
       strokePaths.forEach(function(path) {
-        path.classList.add("animated");
         const length = path.getTotalLength();
+        path.classList.add("animated");
         path.style.strokeDasharray = length + " " + length;
         path.style.strokeDashoffset = String(length);
       });
-      strokeRunToken++;
-      const token = strokeRunToken;
+      const token = ++strokeRunToken;
       strokePathIndex = 0;
-      strokePathStartedAt = 0;
-      strokeElapsedBeforePause = 0;
-      strokePathDuration = Math.max(1400, strokePaths[0].getTotalLength() * 3.0);
       strokePaused = false;
       strokeRunning = true;
       document.getElementById("stroke-show").disabled = true;
       document.getElementById("stroke-pause").disabled = false;
       document.getElementById("stroke-pause").textContent = "Pause";
-      strokeRaf = requestAnimationFrame(function(timestamp) { animateStrokeFrame(timestamp, token); });
+      playStrokeAt(0, token);
     }
 
     function toggleStrokePause() {
       if (!strokeRunning) return;
       const pauseButton = document.getElementById("stroke-pause");
+      const currentAnimation = strokeAnimations[strokePathIndex];
+      if (!currentAnimation) return;
       if (!strokePaused) {
-        strokeElapsedBeforePause = strokePathStartedAt ? performance.now() - strokePathStartedAt : 0;
-        if (strokeRaf !== null) cancelAnimationFrame(strokeRaf);
-        strokeRaf = null;
+        currentAnimation.pause();
         strokePaused = true;
         pauseButton.textContent = "Resume";
       } else {
         strokePaused = false;
-        strokePathStartedAt = 0;
+        currentAnimation.play();
         pauseButton.textContent = "Pause";
-        const token = strokeRunToken;
-        strokeRaf = requestAnimationFrame(function(timestamp) { animateStrokeFrame(timestamp, token); });
       }
     }
 
-    function replayStrokeDemo() { startStrokeDemo(); }
+    function replayStrokeDemo() {
+      startStrokeDemo();
+    }
 
     function speakCurrent() {
       if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) {
