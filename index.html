@@ -89,7 +89,7 @@
     <button class="color-btn" style="background: #ff80ab;" onclick="setColor('#ff80ab', this)"></button>
     <button class="color-btn" style="background: #4fc3f7;" onclick="setColor('#4fc3f7', this)"></button>
   </div>
-  <div style="font-size: 12px; color: #9caea3;">v1.1</div>
+  <div style="font-size: 12px; color: #9caea3;">v1.2</div>
   <button style="background: #e53935; color: white;" onclick="clearCanvas()">Clear</button>
 </footer>
 
@@ -104,7 +104,7 @@
   const knNumbersList = Array.from({ length: 100 }, function(_, i) {
     const num = i + 1;
     const knText = toKannadaNum(num);
-    return { text: knText, hint: "Number " + num, speak: String(toKannadaNum(num)), lang: "kn-IN" };
+    return { text: knText, hint: "Number " + num, speak: String(toKannadaNum(num)), lang: "kn" };
   });
 
   const enNumbersList = Array.from({ length: 100 }, function(_, i) {
