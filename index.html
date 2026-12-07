@@ -104,7 +104,7 @@
   const knNumbersList = Array.from({ length: 100 }, function(_, i) {
     const num = i + 1;
     const knText = toKannadaNum(num);
-    return { text: knText, hint: "Number " + num, speak: String(num), lang: "kn-IN" };
+    return { text: knText, hint: "Number " + num, speak: String(toKannadaNum(num)), lang: "kn-IN" };
   });
 
   const enNumbersList = Array.from({ length: 100 }, function(_, i) {
