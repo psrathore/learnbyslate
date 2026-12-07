@@ -232,6 +232,8 @@
     .font-option.active { border-color: #4caf50; background: #2c3e35; }
     .font-option .sample { font-size: 24px; font-weight: normal; }
     .font-option small { display: block; font-weight: normal; color: #a5d6a7; font-size: 11px; margin-top: 2px; }
+    /* How To sub-sections */
+    .howto-sub { font-size: 16px; margin: 16px 0 4px; color: #a5d6a7; }
 
     /* PWA update prompt */
     #pwa-update-banner {
@@ -365,7 +367,7 @@
     <button class="menu-item" type="button" onclick="closeMenu(); openFaq();">Listen Setup / FAQ</button>
     <div class="menu-section-title">ಅಕ್ಷರ ಶೈಲಿ / Kannada font</div>
     <div id="font-options"></div>
-    <div id="app-version">Version 1.7.1</div>
+    <div id="app-version">Version 1.7.2</div>
   </aside>
 
   <dialog id="how-to-dialog">
@@ -724,7 +726,27 @@
           "ಕೆಳಭಾಗದಲ್ಲಿ ಪೆನ್ನಿನ ಬಣ್ಣ ಮತ್ತು ದಪ್ಪವನ್ನು (ತೆಳು / ಮಧ್ಯಮ / ದಪ್ಪ) ಆಯ್ಕೆಮಾಡಿ.",
           "ಬರೆದದ್ದನ್ನು ಅಳಿಸಲು Clear ಒತ್ತಿರಿ."
         ],
-        tip: "ಸಲಹೆ: Lohit Kannada ಅಕ್ಷರ ಶೈಲಿಯಲ್ಲಿ ಅ ಮತ್ತು ಆ ಗೆ ✍️ Show ಒತ್ತಿ ಬರೆಯುವ ಕ್ರಮ ನೋಡಿ. ಹಸಿರು ಚುಕ್ಕೆಯಿಂದ ಪ್ರಾರಂಭಿಸಿ ಬಾಣದ ದಿಕ್ಕಿನಲ್ಲಿ ಬರೆಯಿರಿ. ಮೆನುವಿನಲ್ಲಿ ಅಕ್ಷರ ಶೈಲಿ ಬದಲಾಯಿಸಬಹುದು."
+        sections: [
+          {
+            title: "✍️ ಬರೆಯುವ ಕ್ರಮದ ಮಾರ್ಗದರ್ಶನ (Lohit Kannada)",
+            steps: [
+              "ಹೊಸ ಅಕ್ಷರವನ್ನು ಮೊದಲ ಬಾರಿ ತೆರೆದಾಗ, ಹಳದಿ ಪೆನ್ ಚುಕ್ಕೆ ಅಕ್ಷರವನ್ನು ಹೇಗೆ ಬರೆಯಬೇಕೆಂದು ತೋರಿಸುತ್ತದೆ.",
+              "ನಂತರ <strong>ಹಸಿರು ಚುಕ್ಕೆ</strong>ಯಿಂದ ಪ್ರಾರಂಭಿಸಿ, <strong>ನೀಲಿ ಬಾಣ</strong>ಗಳ ದಿಕ್ಕಿನಲ್ಲಿ ಚುಕ್ಕೆ ಗೆರೆಯ ಮೇಲೆ ಬರೆಯಿರಿ.",
+              "ಒಂದು ಗೆರೆ ಮುಗಿದ ನಂತರ ಮುಂದಿನ ಗೆರೆಯ ಸಂಖ್ಯೆ (1, 2, …) ಕಾಣಿಸುತ್ತದೆ. ಎಲ್ಲಾ ಗೆರೆಗಳು ಮುಗಿದ ನಂತರ ಸುಳಿವುಗಳು ಮರೆಯಾಗುತ್ತವೆ.",
+              "ಮತ್ತೆ ನೋಡಲು ✍️ Show ಅಥವಾ Replay ಒತ್ತಿರಿ; ತಾತ್ಕಾಲಿಕವಾಗಿ ನಿಲ್ಲಿಸಲು Pause ಒತ್ತಿರಿ.",
+              "Clear ಒತ್ತಿದರೆ ಮಾರ್ಗದರ್ಶನ ಮೊದಲ ಗೆರೆಯಿಂದ ಮತ್ತೆ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ."
+            ]
+          },
+          {
+            title: "🔤 ಅಕ್ಷರ ಶೈಲಿ ಬದಲಾಯಿಸಿ",
+            steps: [
+              "ಮೆನು (☰) ತೆರೆದು <strong>Kannada font</strong> ವಿಭಾಗದಲ್ಲಿ Lohit Kannada, Navilu ಅಥವಾ Gari ಆಯ್ಕೆಮಾಡಿ. ನಿಮ್ಮ ಆಯ್ಕೆ ನೆನಪಿನಲ್ಲಿರುತ್ತದೆ.",
+              "<strong>Lohit Kannada</strong>: ಬರೆಯುವ ಕ್ರಮದ ಮಾರ್ಗದರ್ಶನ ಸಹಿತ.",
+              "<strong>Navilu / Gari</strong>: ಕೈಬರಹ ಶೈಲಿ, ಮುಕ್ತ ಬರವಣಿಗೆ ಮಾತ್ರ (ಮಾರ್ಗದರ್ಶನ ಇಲ್ಲ). ಮಾರ್ಗದರ್ಶನ ಇರುವ ಅಕ್ಷರಗಳಲ್ಲಿ Lohit ಗೆ ಬದಲಾಯಿಸುವ ಬಟನ್ ಕಾಣಿಸುತ್ತದೆ."
+            ]
+          }
+        ],
+        tip: "ಸಲಹೆ: ಬರೆಯುವ ಕ್ರಮದ ಮಾರ್ಗದರ್ಶನ ಹಂತ ಹಂತವಾಗಿ ಹೆಚ್ಚಿನ ಅಕ್ಷರಗಳಿಗೆ ಸೇರಿಸಲಾಗುತ್ತಿದೆ. ಮಾರ್ಗದರ್ಶನ ಇಲ್ಲದ ಅಕ್ಷರಗಳಲ್ಲಿ ಮುಕ್ತವಾಗಿ ಬರೆಯಿರಿ."
       },
       en: {
         title: "How To Use",
@@ -737,18 +759,40 @@
           "Choose the pen colour and chalk thickness (thin / medium / thick) in the footer.",
           "Press Clear to erase the current tracing."
         ],
-        tip: "Tip: With the Lohit Kannada font, press ✍️ Show on ಅ and ಆ to watch how the letter is written, then trace from the green dot in the direction of the arrows. Change the Kannada font from the menu."
+        sections: [
+          {
+            title: "✍️ Stroke guide (Lohit Kannada)",
+            steps: [
+              "The first time a letter is opened, a yellow pen dot shows how the letter is written.",
+              "Then start at the <strong>green dot</strong> and trace along the dotted line in the direction of the <strong>blue arrows</strong>.",
+              "When a stroke is done, the next stroke's number (1, 2, …) appears. Once all strokes are traced, the hints disappear.",
+              "Press ✍️ Show or Replay to watch again; Pause to stop it midway.",
+              "Clear restarts the guide from the first stroke."
+            ]
+          },
+          {
+            title: "🔤 Change the Kannada font",
+            steps: [
+              "Open the menu (☰) and choose Lohit Kannada, Navilu or Gari under <strong>Kannada font</strong>. Your choice is remembered.",
+              "<strong>Lohit Kannada</strong>: includes the stroke guide.",
+              "<strong>Navilu / Gari</strong>: handwriting style, free tracing only (no stroke guide). On letters that have a guide, a button offers to switch back to Lohit."
+            ]
+          }
+        ],
+        tip: "Tip: Stroke guides are being added letter by letter. Letters without a guide can still be traced freely."
       }
     };
 
     function renderHowToContent() {
       const copy = HOW_TO_COPY[howToLang];
+      const list = function(steps) { return "<ol>" + steps.map(function(step) { return "<li>" + step + "</li>"; }).join("") + "</ol>"; };
       document.getElementById("btn-howto-kn").classList.toggle("active", howToLang === "kn");
       document.getElementById("btn-howto-en").classList.toggle("active", howToLang === "en");
       document.getElementById("howto-content").innerHTML =
         "<h2>" + copy.title + "</h2>" +
         "<p>" + copy.intro + "</p>" +
-        "<ol>" + copy.steps.map(function(step) { return "<li>" + step + "</li>"; }).join("") + "</ol>" +
+        list(copy.steps) +
+        (copy.sections || []).map(function(sec) { return "<h3 class=\"howto-sub\">" + sec.title + "</h3>" + list(sec.steps); }).join("") +
         "<div class=\"howto-tip\">" + copy.tip + "</div>";
     }
 
@@ -759,7 +803,7 @@
     }
 
     /* =====================================================================
-       Kannada fonts + stroke guide (v1.7.0)
+       Kannada fonts + stroke guide (v1.7.x)
        - Lohit Kannada: letter drawn from the font's real outline (SVG) when
          stroke data exists -> demo + guided tracing hints over the letter.
        - Navilu / Gari: letter drawn as text, free tracing, no stroke info.
